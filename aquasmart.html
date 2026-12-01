@@ -1,0 +1,1468 @@
+<title>AquaSmart AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: mobile-first app shell, cards in auto-fit grids, fixed bottom tab bar */
+:root{
+  --bg:#f3f6f2; --card:#ffffff; --ink:#15231b; --muted:#5f6f65; --line:#e3e9e2;
+  --green:#1f7a4d; --green-d:#155a38; --green-l:#e4f3ea;
+  --blue:#1d6fb8; --blue-l:#e3effa; --amber:#b86e00; --amber-l:#fdf1dc;
+  --red:#b83a2e; --red-l:#fbe6e3; --r:18px;
+  --on-accent:#ffffff; --sw-off:#cfd8d1; --tile-0:#eef2ee; --tile-3:#f6c7c0; --tile-3-ink:#8f2a20;
+  --drop-bg:#fafcf9; --drop-line:#b9cdbf; --adv-a:#eaf5ee; --adv-b:#e6f0fa; --adv-line:#cfe3d6; --warn-line:#f0c9c3;
+  --toast-bg:#15231b; --toast-fg:#ffffff; --empty:#a8b3ab;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1712; --card:#17221b; --ink:#e4ede6; --muted:#9aaba0; --line:#2a3a30;
+  --green:#3fae74; --green-d:#5cc68c; --green-l:#1c3527;
+  --blue:#5aa3e6; --blue-l:#16283a; --amber:#e0a144; --amber-l:#33280f;
+  --red:#ec7a6c; --red-l:#3a1d19;
+  --on-accent:#08110b; --sw-off:#3a4a40; --tile-0:#1d2a22; --tile-3:#5a2620; --tile-3-ink:#ffc9c0;
+  --drop-bg:#142019; --drop-line:#3c5446; --adv-a:#17301f; --adv-b:#15263a; --adv-line:#2c4636; --warn-line:#5a2c26;
+  --toast-bg:#e4ede6; --toast-fg:#0f1712; --empty:#5f6f65; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1712; --card:#17221b; --ink:#e4ede6; --muted:#9aaba0; --line:#2a3a30;
+  --green:#3fae74; --green-d:#5cc68c; --green-l:#1c3527;
+  --blue:#5aa3e6; --blue-l:#16283a; --amber:#e0a144; --amber-l:#33280f;
+  --red:#ec7a6c; --red-l:#3a1d19;
+  --on-accent:#08110b; --sw-off:#3a4a40; --tile-0:#1d2a22; --tile-3:#5a2620; --tile-3-ink:#ffc9c0;
+  --drop-bg:#142019; --drop-line:#3c5446; --adv-a:#17301f; --adv-b:#15263a; --adv-line:#2c4636; --warn-line:#5a2c26;
+  --toast-bg:#e4ede6; --toast-fg:#0f1712; --empty:#5f6f65; color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;padding-bottom:88px}
+body.bigfont .wrap,body.bigfont nav.tabs .in{zoom:1.18}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--green));display:grid;place-items:center;color:var(--on-accent);font-size:22px}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.brand p{font-size:12.5px;color:var(--muted)}
+.hdr-r{display:flex;gap:8px;align-items:center}
+.langbtn{font-size:13px;font-weight:800;padding:6px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.live{font-size:12.5px;color:var(--green);background:var(--green-l);padding:6px 10px;border-radius:99px;font-weight:700;white-space:nowrap}
+.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+h2{font-size:17px;font-weight:800;margin-bottom:10px}
+.ptitle{font-size:22px;margin-bottom:4px}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;gap:10px}
+.sec-title h2{margin:0}
+.muted{color:var(--muted);font-size:13.5px}
+.view{display:none}.view.on{display:block}
+.back{font-weight:700;color:var(--green);margin-bottom:10px;display:inline-block}
+.hello{font-size:15px;margin-bottom:12px}.hello b{font-size:19px;display:block}
+/* weather */
+.weather{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.day{min-width:84px;text-align:center;padding:10px 6px;border-radius:14px;background:var(--bg)}
+.day.today{background:var(--blue-l)}
+.day .ic{font-size:26px}.day b{display:block;font-size:15px}.day small{color:var(--muted);font-size:12px}
+.advice{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,var(--adv-a),var(--adv-b));border:1px solid var(--adv-line)}
+.advice .ic{font-size:28px}
+.advice b{display:block;margin-bottom:2px}
+.warn{display:flex;gap:12px;align-items:flex-start;background:var(--red-l);border:1px solid var(--warn-line);margin-top:12px;cursor:pointer}
+.warn .ic{font-size:26px}.warn b{display:block;color:var(--red)}
+/* stats */
+.stat .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.stat .v{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.stat .s{font-size:12.5px;color:var(--green);font-weight:700}
+.tank{height:10px;background:var(--blue-l);border-radius:99px;overflow:hidden;margin-top:8px}
+.tank i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .6s}
+/* zones */
+.zone{position:relative}
+.zone .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.zone .em{font-size:30px}
+.zone h3{font-size:16px;font-weight:800}
+.badge{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;margin-left:auto;white-space:nowrap}
+.b-ok{background:var(--green-l);color:var(--green-d)}.b-dry{background:var(--amber-l);color:var(--amber)}.b-wet{background:var(--blue-l);color:var(--blue)}.b-ill{background:var(--red-l);color:var(--red)}.b-gray{background:var(--bg);color:var(--muted)}
+.meter{display:flex;align-items:center;gap:12px}
+.ring{width:74px;height:74px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--blue);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring text{font-size:17px;font-weight:800;fill:var(--ink)}
+.zinfo{font-size:13px;color:var(--muted)}
+.zinfo b{color:var(--ink)}
+.zctl{display:flex;gap:8px;margin-top:12px}
+.btn{padding:11px 14px;border-radius:12px;font-weight:700;font-size:14.5px;transition:.15s}
+.btn-p{background:var(--green);color:var(--on-accent)}.btn-p:hover{background:var(--green-d)}
+.btn-b{background:var(--blue);color:var(--on-accent)}
+.btn-o{background:var(--bg);border:1px solid var(--line)}
+.btn-r{background:var(--red-l);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.zctl .btn{flex:1}
+.toggle{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--sw-off);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--green)}.sw.on::after{left:19px}
+.flow{position:absolute;top:14px;right:14px;font-size:12px;color:var(--blue);font-weight:800;display:none}
+.zone.pumping .flow{display:block;animation:pulse 1s infinite}
+/* doctor */
+.drop{display:block;border:2px dashed var(--drop-line);border-radius:var(--r);padding:28px 16px;text-align:center;background:var(--drop-bg);cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--green);background:var(--green-l)}
+.drop .ic{font-size:44px}
+.drop b{display:block;font-size:17px;margin:6px 0 2px}
+.preview{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.preview img{width:180px;height:180px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.sel,.txt{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 12px;cursor:pointer}
+.diag-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.diag-hd h3{font-size:20px;font-weight:800}
+.conf{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px;max-width:260px}
+.conf i{display:block;height:100%;background:var(--green)}
+.list{padding-left:20px;margin:6px 0 12px}.list li{margin:4px 0}
+.box{border-radius:14px;padding:12px 14px;margin-top:10px}
+.box.blue{background:var(--blue-l)}.box.amber{background:var(--amber-l)}.box.green{background:var(--green-l)}.box.red{background:var(--red-l)}
+.hist{display:flex;gap:10px;overflow-x:auto}
+.hist .it{min-width:150px;font-size:13px}
+.hist img{width:100%;height:90px;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.spinner{width:22px;height:22px;border:3px solid var(--green-l);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:420px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
+.m{max-width:85%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px}
+.m.u{align-self:flex-end;background:var(--green);color:var(--on-accent);border-bottom-right-radius:5px}
+.m.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.m.sys{align-self:center;background:var(--blue-l);color:var(--blue);font-size:12.5px;font-weight:700;padding:6px 12px}
+.m .say{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--blue);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px}
+.chip{white-space:nowrap;padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.chip:hover{border-color:var(--green)}
+.chip.on{background:var(--green);color:var(--on-accent);border-color:var(--green)}
+.inp{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px}
+.inp input{flex:1;border:none;outline:none;padding:10px;background:none}
+.ibtn{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.mic{background:var(--blue-l)}.mic.rec{background:var(--red);color:var(--on-accent);animation:pulse 1s infinite}
+.send{background:var(--green);color:var(--on-accent)}
+/* map */
+.map{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.tile{min-width:0;aspect-ratio:1;overflow:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid transparent;transition:.15s;background:var(--tile-0);color:var(--muted)}
+.tile b{font-size:19px;line-height:1.1}
+.tile.l1{background:var(--green-l);color:var(--green-d)}.tile.l2{background:var(--amber-l);color:var(--amber)}.tile.l3{background:var(--tile-3);color:var(--tile-3-ink)}
+.tile.me{box-shadow:inset 0 0 0 2px var(--blue)}
+.tile.sel{border-color:var(--ink)}
+.scale{display:flex;gap:12px;font-size:12.5px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.scale i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:middle}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+.rrow:last-child{border:none}
+.cnt{font-weight:800;min-width:30px;text-align:right}
+/* more */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.mtile{text-align:left;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.mtile:hover{border-color:var(--green)}
+.mtile .ic{font-size:30px}.mtile b{font-size:15.5px}
+.road{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.road:last-child{border:none}.road .badge{margin-left:auto}
+/* calendar */
+.mon{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mon:last-child{border:none}
+.mon .mn{width:84px;flex:none;font-weight:800;font-size:14px;color:var(--muted)}
+.mon.now{background:var(--green-l);margin:0 -16px;padding:12px 16px;border-radius:12px;border:none}
+.mon.now .mn{color:var(--green-d)}
+.task{font-size:14.5px;margin:2px 0}
+.empty{color:var(--empty);font-size:13px}
+/* yield & calc */
+.yrow{display:flex;justify-content:space-between;font-size:13.5px;margin:6px 0 2px}
+.ybar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.ybar i{display:block;height:100%;border-radius:99px}
+.big-n{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.form label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px}
+.assume{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.6}
+/* report */
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bar .pair{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.bar span{width:40%;border-radius:6px 6px 0 0;min-height:3px}
+.bar .old{background:var(--sw-off)}.bar .new{background:var(--blue)}
+.bar small{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.alert{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.alert:last-child{border:none}
+.alert time{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+/* settings */
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border:none}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px}
+.seg button{padding:8px 14px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* nav */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{display:flex;max-width:640px;width:100%}
+nav.tabs button{flex:1;padding:9px 2px 11px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--muted)}
+nav.tabs button .ic{font-size:22px}
+nav.tabs button.on{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--toast-fg);padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:20;max-width:90%;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.bigb .btn{font-size:16.5px;padding:14px 16px}
+/* offline doctor, device, shared db */
+.symp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 14px;margin-bottom:6px}
+.symp .chk{margin:0;padding:8px 10px;border-radius:12px;background:var(--bg);align-items:flex-start}
+.symp .chk input{margin-top:3px;flex:none}
+.code{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:12.5px/1.5 ui-monospace,Consolas,monospace;max-height:420px;overflow:auto;white-space:pre}
+.steps li{margin:6px 0}
+.dbstate{font-size:13px;font-weight:700;padding:8px 12px;border-radius:12px;margin-bottom:12px;background:var(--bg);color:var(--muted)}
+.dbstate.on{background:var(--green-l);color:var(--green-d)}
+.dbstate.err{background:var(--amber-l);color:var(--amber)}
+.hist .noimg{width:100%;height:90px;border-radius:10px;margin-bottom:6px;background:var(--green-l);display:grid;place-items:center;font-size:34px}
+button.badge{cursor:pointer}
+@media(max-width:520px){.brand p{display:none}.stat .v{font-size:22px}.tile{font-size:9.5px;border-radius:9px}.tile b{font-size:15px}.map{gap:4px}}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">💧</div>
+      <div><h1 class="nt">AquaSmart AI</h1><p>Aqlli sug'orish + o'simlik doktori</p></div>
+    </div>
+    <div class="hdr-r">
+      <button class="langbtn nt" id="langbtn" title="Yozuvni almashtirish">Кирилл</button>
+      <span class="live" id="clock">Jonli</span>
+    </div>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <section class="view on" id="v-bosh">
+    <div class="hello" id="hello"></div>
+    <div class="card advice">
+      <div class="ic">🤖</div>
+      <div><b id="adv-t">AI tavsiya tayyorlanmoqda…</b><span class="muted" id="adv-d"></span></div>
+    </div>
+    <div id="home-warn"></div>
+
+    <div class="grid g4" style="margin-top:14px">
+      <div class="card stat"><div class="k">Bugun sarflangan suv</div><div class="v" id="s-water">0 L</div><div class="s" id="s-saved">—</div></div>
+      <div class="card stat"><div class="k">Suv tejaldi (oy)</div><div class="v" id="s-month">0 m³</div><div class="s">an'anaviy usulga nisbatan</div></div>
+      <div class="card stat"><div class="k">Suv idishi</div><div class="v" id="s-tank">0%</div><div class="tank"><i id="tank-bar"></i></div></div>
+      <div class="card stat"><div class="k" id="s-place">Havo</div><div class="v" id="s-temp">—</div><div class="s" id="s-hum" style="color:var(--blue)">—</div></div>
+    </div>
+
+    <div class="sec-title"><h2>Ob-havo prognozi</h2><span class="muted">5 kun</span></div>
+    <div class="card"><div class="weather" id="weather"></div></div>
+
+    <div class="sec-title"><h2>Bu oy qilinadigan ishlar</h2><button class="muted" style="font-weight:700;color:var(--green)" onclick="go('kalendar')">Kalendar →</button></div>
+    <div class="card" id="home-tasks"></div>
+
+    <div class="sec-title"><h2>Dala zonalari</h2><span class="muted">har 3 soniyada yangilanadi</span></div>
+    <div class="grid g2" id="zones"></div>
+  </section>
+
+  <!-- ============ DOCTOR ============ -->
+  <section class="view" id="v-doktor">
+    <h2 class="ptitle">🌿 O'simlik doktori</h2>
+    <p class="muted" style="margin-bottom:14px">Bargni rasmga oling. AI kasallikni aniqlaydi, davolash yo'lini aytadi va sug'orishni avtomatik moslaydi.</p>
+    <div class="card">
+      <label class="drop" id="drop">
+        <div class="ic">📷</div>
+        <b>Rasm olish yoki yuklash</b>
+        <span class="muted">Barg yaqindan, yorug' joyda tushirilsin</span>
+        <input type="file" id="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <div id="pv" style="display:none">
+        <div class="preview">
+          <img id="pv-img" alt="Yuklangan barg rasmi">
+          <div style="flex:1;min-width:220px">
+            <label class="muted" for="pv-zone">Qaysi zonadan?</label>
+            <select class="sel" id="pv-zone" style="margin:6px 0 10px"></select>
+            <label class="chk"><input type="checkbox" id="share" checked> Kasallik bo'lsa, xaritaga anonim qo'shish (qo'shni fermerlarni ogohlantirish)</label>
+            <div class="grid bigb" style="gap:8px">
+              <button class="btn btn-p" id="analyze">🔍 Tahlil qilish</button>
+              <button class="btn btn-o" id="reset">Boshqa rasm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="result" style="display:none;margin-top:14px"></div>
+    <div class="card" style="margin-top:14px">
+      <h2>🧩 AI'siz tashxis (oflayn)</h2>
+      <p class="muted" style="margin-bottom:10px">AI ishlamasa yoki internet sekin bo'lsa: ko'rgan belgilaringizni belgilang, ilova o'z bilim bazasidan eng mos kasallikni topadi.</p>
+      <label class="muted" for="of-zone">Qaysi zona?</label>
+      <select class="sel" id="of-zone" style="margin:6px 0 12px"></select>
+      <div class="symp" id="of-symp"></div>
+      <label class="chk"><input type="checkbox" id="of-share" checked> Kasallik bo'lsa, xaritaga anonim qo'shish</label>
+      <button class="btn btn-p" id="of-go">🧩 Tashxis qo'yish</button>
+    </div>
+    <div class="sec-title"><h2>Tekshiruvlar tarixi</h2></div>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <!-- ============ CHAT ============ -->
+  <section class="view" id="v-agronom">
+    <div class="chat">
+      <h2 class="ptitle" style="margin-bottom:2px">👨‍🌾 AI Agronom</h2>
+      <p class="muted">Yozib yoki gapirib so'rang. Agronom sensorlar, xarita va kalendarni ko'radi, nasoslarni boshqara oladi.</p>
+      <div class="msgs" id="msgs"></div>
+      <div class="chips" id="chips"></div>
+      <div class="inp">
+        <button class="ibtn mic" id="mic" title="Gapirib so'rash" style="display:none">🎤</button>
+        <input id="q" placeholder="Savolingizni yozing…" autocomplete="off">
+        <button class="ibtn send" id="send" title="Yuborish">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MAP ============ -->
+  <section class="view" id="v-xarita">
+    <h2 class="ptitle">🗺️ Kasallik tarqalish xaritasi</h2>
+    <p class="muted" style="margin-bottom:12px">Fermerlar aniqlagan kasalliklar viloyatlar bo'yicha, oxirgi 14 kun. Bir viloyatda bir kasallik 5 marta va undan ko'p uchrasa, tarqalish xavfi e'lon qilinadi.</p>
+    <div class="dbstate" id="db-state"></div>
+    <div id="map-warn"></div>
+    <div class="chips" id="map-chips"></div>
+    <div class="card">
+      <div class="map" id="map"></div>
+      <div class="scale"><span><i style="background:var(--tile-0)"></i>0</span><span><i style="background:var(--green-l)"></i>1–2</span><span><i style="background:var(--amber-l)"></i>3–5</span><span><i style="background:var(--tile-3)"></i>6+</span><span><i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--blue)"></i>Sizning viloyatingiz</span></div>
+    </div>
+    <div class="card" style="margin-top:14px" id="map-detail"></div>
+    <p class="muted" style="margin-top:12px">Xaritada namuna hisobotlar ham ko'rsatilgan. Siz va boshqa fermerlar aniqlagan kasalliklar umumiy bazaga yoziladi va ilova ulashilgan hamma uchun ko'rinadi. Hisobot qo'shish uchun ilovaga kamida "Contributor" ruxsati kerak.</p>
+  </section>
+
+  <!-- ============ MORE ============ -->
+  <section class="view" id="v-yana">
+    <h2 class="ptitle">Yana</h2>
+    <div class="tiles" style="margin-top:12px">
+      <button class="card mtile" onclick="go('kalendar')"><span class="ic">📅</span><b>Ekin kalendari</b><span class="muted">Qachon nima qilish kerak</span></button>
+      <button class="card mtile" onclick="go('hosil')"><span class="ic">🌾</span><b>Hosil prognozi</b><span class="muted">Bu yil qancha hosil</span></button>
+      <button class="card mtile" onclick="go('kalkulyator')"><span class="ic">🧮</span><b>Tejash kalkulyatori</b><span class="muted">Tizim necha oyda o'zini oqlaydi</span></button>
+      <button class="card mtile" onclick="go('hisobot')"><span class="ic">📊</span><b>Hisobot</b><span class="muted">Suv, elektr, ogohlantirishlar</span></button>
+      <button class="card mtile" onclick="go('qurilma')"><span class="ic">📡</span><b>Qurilma va Telegram</b><span class="muted">ESP32 sensorlarini ulash</span></button>
+      <button class="card mtile" onclick="go('sozlamalar')"><span class="ic">⚙️</span><b>Sozlamalar</b><span class="muted">Profil, til, shrift</span></button>
+    </div>
+    <div class="sec-title"><h2>Rivojlanish rejasi</h2></div>
+    <div class="card" id="roadmap"></div>
+  </section>
+
+  <!-- ============ CALENDAR ============ -->
+  <section class="view" id="v-kalendar">
+    <button class="back" onclick="go('yana')">← Orqaga</button>
+    <h2 class="ptitle">📅 Ekin kalendari</h2>
+    <p class="muted">Umumiy tavsiya. Viloyat va yil ob-havosiga qarab muddatlar 1–2 hafta farq qilishi mumkin.</p>
+    <div class="chips" id="cal-chips" style="margin-top:8px"></div>
+    <div class="card" id="cal"></div>
+  </section>
+
+  <!-- ============ YIELD ============ -->
+  <section class="view" id="v-hosil">
+    <button class="back" onclick="go('yana')">← Orqaga</button>
+    <h2 class="ptitle">🌾 Hosil prognozi</h2>
+    <p class="muted" style="margin-bottom:12px">Sug'orish sifati, kasalliklar va ob-havoga qarab taxminiy hisob. Ma'lumot ko'paygan sari aniqligi oshadi.</p>
+    <div class="grid g2" id="yield"></div>
+  </section>
+
+  <!-- ============ CALCULATOR ============ -->
+  <section class="view" id="v-kalkulyator">
+    <button class="back" onclick="go('yana')">← Orqaga</button>
+    <h2 class="ptitle">🧮 Tejash kalkulyatori</h2>
+    <p class="muted" style="margin-bottom:12px">O'z dalangiz ma'lumotlarini kiriting va AquaSmart qancha tejashini ko'ring.</p>
+    <div class="card">
+      <div class="form">
+        <div><label for="c-crop">Ekin</label><select class="sel" id="c-crop"></select></div>
+        <div><label for="c-area">Maydon (gektar)</label><input class="txt" id="c-area" type="number" min="0.1" step="0.1" value="5"></div>
+        <div><label for="c-method">Hozirgi sug'orish usuli</label><select class="sel" id="c-method">
+          <option value="1">Ariq / egat orqali</option><option value="0.75">Yomg'irlatib</option><option value="0.6">Tomchilatib</option></select></div>
+        <div><label for="c-kwh">Elektr narxi (so'm / kVt·s)</label><input class="txt" id="c-kwh" type="number" min="0" value="1000"></div>
+        <div><label for="c-wprice">Suv uchun to'lov (so'm / m³)</label><input class="txt" id="c-wprice" type="number" min="0" value="0"></div>
+        <div><label for="c-cost">Tizim narxi (so'm)</label><input class="txt" id="c-cost" type="number" min="0" step="100000" value="3000000"></div>
+      </div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="c-drip"> Bir vaqtda tomchilatib sug'orishga ham o'tish</label>
+    </div>
+    <div class="grid g3" style="margin-top:14px" id="calc-out"></div>
+    <div class="card" style="margin-top:14px" id="calc-sum"></div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section class="view" id="v-hisobot">
+    <button class="back" onclick="go('yana')">← Orqaga</button>
+    <h2 class="ptitle">📊 Hisobot</h2>
+    <div class="card" style="margin-top:12px">
+      <h2>Haftalik suv sarfi (m³)</h2>
+      <div class="bars" id="bars"></div>
+      <div class="legend"><span><i style="background:var(--sw-off)"></i>An'anaviy (ariq) sug'orish</span><span><i style="background:var(--blue)"></i>AquaSmart</span></div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="card stat"><div class="k">Haftalik tejash</div><div class="v" id="r-save">—</div><div class="s">suv</div></div>
+      <div class="card stat"><div class="k">Elektr tejash</div><div class="v" id="r-kwh">—</div><div class="s">nasos kamroq ishladi</div></div>
+      <div class="card stat"><div class="k">Pul tejash (taxminiy)</div><div class="v" id="r-sum">—</div><div class="s">so'm / hafta</div></div>
+      <div class="card stat"><div class="k">Aniqlangan kasalliklar</div><div class="v" id="r-ill">0</div><div class="s">erta aniqlash</div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Ogohlantirishlar</h2><div id="alerts"></div></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="v-sozlamalar">
+    <button class="back" onclick="go('yana')">← Orqaga</button>
+    <h2 class="ptitle">⚙️ Sozlamalar</h2>
+    <div class="card" style="margin-top:12px">
+      <h2>Fermer profili</h2>
+      <div class="form">
+        <div><label for="p-name">Ismingiz</label><input class="txt" id="p-name" placeholder="Masalan: Akmal aka"></div>
+        <div><label for="p-reg">Viloyat</label><select class="sel" id="p-reg"></select></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="srow"><div><b>Til va yozuv</b><div class="muted">Butun ilova matni, AI javoblari ham</div></div>
+        <div class="seg nt"><button data-l="lat">Lotin</button><button data-l="cyr">Кирилл</button><button data-l="ru">Русский</button></div></div>
+      <div class="srow"><div><b>Katta shrift</b><div class="muted">Ko'rish qiyin bo'lsa yoqing</div></div>
+        <button class="sw" id="bigsw" aria-label="Katta shrift"></button></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Ogohlantirish kanallari</h2>
+      <div class="srow"><div><b>Ilova ichida</b><div class="muted">Hozir ishlaydi</div></div><span class="badge b-ok">Yoqilgan</span></div>
+      <div class="srow"><div><b>Telegram bot</b><div class="muted">ESP32 qurilmasi orqali: holat, buyruqlar va ogohlantirishlar</div></div><button class="badge b-wet" onclick="go('qurilma')">Proshivka tayyor →</button></div>
+      <div class="srow"><div><b>SMS</b><div class="muted">Oddiy telefonli fermerlar uchun</div></div><span class="badge b-gray">Keyingi bosqich</span></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Sozlamalar shu brauzerda saqlanadi.</p>
+  </section>
+
+  <!-- ============ DEVICE ============ -->
+  <section class="view" id="v-qurilma">
+    <button class="back" onclick="go('yana')">← Orqaga</button>
+    <h2 class="ptitle">📡 Qurilma va Telegram</h2>
+    <p class="muted" style="margin-bottom:12px">ESP32 platasi dalada namlikni o'lchaydi, nasoslarni o'zi yoqib-o'chiradi va Telegram orqali xabar yuboradi. Wi-Fi uzilsa ham avto sug'orish ishlashda davom etadi.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h2>Kerakli qismlar</h2>
+        <div class="road">🔌 ESP32 DevKit<span class="badge b-gray">1 ta</span></div>
+        <div class="road">🌱 Sig'imli tuproq namligi sensori<span class="badge b-gray">4 ta</span></div>
+        <div class="road">🔁 4 kanalli 5V rele moduli<span class="badge b-gray">1 ta</span></div>
+        <div class="road">🌡️ DHT22 havo sensori<span class="badge b-gray">1 ta</span></div>
+        <div class="road">🪣 Suv idishi uchun suzgich datchik<span class="badge b-gray">1 ta</span></div>
+      </div>
+      <div class="card">
+        <h2>Ulanish sxemasi</h2>
+        <div class="road">1–4-zona sensorlari<span class="badge b-wet nt">GPIO 32 · 33 · 34 · 35</span></div>
+        <div class="road">Rele IN1–IN4<span class="badge b-wet nt">GPIO 25 · 26 · 27 · 14</span></div>
+        <div class="road">DHT22 DATA<span class="badge b-wet nt">GPIO 4</span></div>
+        <div class="road">Suzgich datchik<span class="badge b-wet nt">GPIO 13 + GND</span></div>
+        <div class="road">Sensorlar quvvati<span class="badge b-wet nt">3.3V + GND</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>O'rnatish</h2>
+      <ol class="list steps">
+        <li>Arduino IDE ga "esp32 by Espressif Systems" platasini qo'shing.</li>
+        <li>Kutubxonalarni o'rnating: <span class="nt"><b>UniversalTelegramBot</b>, <b>ArduinoJson</b>, <b>DHT sensor library</b>, <b>Adafruit Unified Sensor</b></span>.</li>
+        <li>Telegramda @BotFather ga /newbot yozib, bot tokenini oling. @userinfobot dan chat ID raqamingizni oling.</li>
+        <li>Pastdagi kodni nusxalang, boshidagi Wi-Fi nomi, paroli, token va chat ID ni almashtiring.</li>
+        <li>"ESP32 Dev Module" platasini tanlab yuklang. Telegramga "Qurilma ishga tushdi" xabari keladi.</li>
+      </ol>
+      <div class="box blue"><b>Telegram buyruqlari</b><br><span class="nt">/holat · /sugor 2 · /toxtat 2 · /avto 2 · /yordam</span></div>
+      <div class="box amber">Xavfsizlik: faqat sizning chat ID buyruq bera oladi. Nasos 20 daqiqadan ortiq ishlamaydi, suv idishi bo'shasa hammasi to'xtaydi.</div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="sec-title" style="margin:0 0 10px"><h2>Proshivka kodi</h2><button class="btn btn-o" id="fw-copy">📋 Nusxalash</button></div>
+      <pre class="code nt" id="fw-code"></pre>
+    </div>
+  </section>
+<script type="text/plain" id="fw-src">
+/*
+  AquaSmart AI — ESP32 proshivkasi
+  4 ta zona: tuproq namligi sensori + rele (nasos/klapan), DHT22 havo sensori,
+  suv idishi uchun suzgich (float) datchik, Telegram bot orqali boshqaruv va ogohlantirish.
+
+  Kerakli kutubxonalar (Arduino IDE > Library Manager):
+    - UniversalTelegramBot (Brian Lough)
+    - ArduinoJson (Benoit Blanchon)
+    - DHT sensor library (Adafruit) + Adafruit Unified Sensor
+  Plata: "ESP32 Dev Module" (Boards Manager: esp32 by Espressif Systems)
+
+  Telegram buyruqlari:
+    /holat        — barcha zonalar holati
+    /sugor 2      — 2-zonani qo'lda sug'orish
+    /toxtat 2     — 2-zonani to'xtatish
+    /avto 2       — 2-zonaning avto rejimini yoqish/o'chirish
+    /yordam       — buyruqlar ro'yxati
+*/
+
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <WebServer.h>
+#include <UniversalTelegramBot.h>
+#include <ArduinoJson.h>
+#include <DHT.h>
+
+// ======== SOZLAMALAR (o'zingiznikiga almashtiring) ========
+const char* WIFI_SSID = "WIFI_NOMI";
+const char* WIFI_PASS = "WIFI_PAROLI";
+const char* BOT_TOKEN = "123456:ABC-BOTFATHER-BERGAN-TOKEN";
+const char* CHAT_ID   = "123456789";   // faqat shu chat buyruq bera oladi (@userinfobot dan oling)
+
+// Pinlar
+const int SOIL_PINS[4]  = {32, 33, 34, 35};  // ADC1 pinlari (Wi-Fi bilan ishlaydi)
+const int RELAY_PINS[4] = {25, 26, 27, 14};
+const int DHT_PIN   = 4;
+const int FLOAT_PIN = 13;                    // suv idishi suzgichi: LOW = idish bo'sh
+const bool RELAY_ACTIVE_LOW = true;          // ko'p rele modullari LOW da yoqiladi
+
+// Sensor kalibrovkasi: quruq havoda va suv ichida o'qilgan qiymatlar
+const int DRY_RAW = 3300;
+const int WET_RAW = 1300;
+
+const unsigned long READ_EVERY_MS  = 3000;
+const unsigned long BOT_EVERY_MS   = 2000;
+const unsigned long MAX_PUMP_MS    = 20UL * 60UL * 1000UL;  // xavfsizlik: 20 daqiqadan ko'p ishlamaydi
+const unsigned long ALERT_GAP_MS   = 30UL * 60UL * 1000UL;  // bir xil ogohlantirish 30 daqiqada bir marta
+// ==========================================================
+
+struct Zone {
+  const char* name;
+  int minM, maxM;
+  bool autoMode;
+  bool pump;
+  float moist;
+  unsigned long pumpSince;
+  unsigned long lastDryAlert;
+};
+
+Zone zones[4] = {
+  {"Paxta dalasi",        40, 65, true,  false, 0, 0, 0},
+  {"Pomidor issiqxonasi", 55, 75, true,  false, 0, 0, 0},
+  {"Uzumzor",             45, 65, true,  false, 0, 0, 0},
+  {"Bodring",             60, 80, false, false, 0, 0, 0},
+};
+
+DHT dht(DHT_PIN, DHT22);
+WiFiClientSecure tls;
+UniversalTelegramBot bot(BOT_TOKEN, tls);
+WebServer server(80);
+
+float airTemp = NAN, airHum = NAN;
+bool tankEmpty = false;
+unsigned long lastRead = 0, lastBot = 0, lastTankAlert = 0;
+
+void setRelay(int i, bool on) {
+  digitalWrite(RELAY_PINS[i], (on ^ RELAY_ACTIVE_LOW) ? HIGH : LOW);
+}
+
+void notify(const String& text) {
+  if (WiFi.status() == WL_CONNECTED) bot.sendMessage(CHAT_ID, text, "");
+}
+
+void setPump(int i, bool on, const String& why) {
+  Zone& z = zones[i];
+  if (on && tankEmpty) {
+    notify(String("⚠️ ") + z.name + ": suv idishi bo'sh, nasos yoqilmadi.");
+    return;
+  }
+  if (z.pump == on) return;
+  z.pump = on;
+  z.pumpSince = on ? millis() : 0;
+  setRelay(i, on);
+  notify(String(on ? "💧 " : "⏹ ") + z.name + ": nasos " + (on ? "yoqildi" : "o'chirildi") + " (" + why + ")");
+}
+
+float readMoisture(int pin) {
+  long sum = 0;
+  for (int k = 0; k < 8; k++) { sum += analogRead(pin); delay(2); }
+  float raw = sum / 8.0;
+  float p = (DRY_RAW - raw) * 100.0 / (DRY_RAW - WET_RAW);
+  return constrain(p, 0, 100);
+}
+
+String statusText() {
+  String s = "🌱 AquaSmart holati\n";
+  if (!isnan(airTemp)) s += "Havo: " + String(airTemp, 1) + "°C, namlik " + String(airHum, 0) + "%\n";
+  s += String("Suv idishi: ") + (tankEmpty ? "BO'SH ⚠️" : "bor ✅") + "\n\n";
+  for (int i = 0; i < 4; i++) {
+    Zone& z = zones[i];
+    const char* st = z.moist < z.minM ? "quruq" : (z.moist > z.maxM ? "juda nam" : "me'yorda");
+    s += String(i + 1) + ". " + z.name + ": " + String(z.moist, 0) + "% (" + st + ")";
+    s += String(", me'yor ") + z.minM + "–" + z.maxM + "%";
+    s += String(", nasos ") + (z.pump ? "yoniq" : "o'chiq");
+    s += String(", avto ") + (z.autoMode ? "yoniq" : "o'chiq") + "\n";
+  }
+  return s;
+}
+
+void readSensors() {
+  float t = dht.readTemperature(), h = dht.readHumidity();
+  if (!isnan(t)) airTemp = t;
+  if (!isnan(h)) airHum = h;
+
+  bool empty = digitalRead(FLOAT_PIN) == LOW;
+  if (empty && !tankEmpty) {
+    for (int i = 0; i < 4; i++) if (zones[i].pump) setPump(i, false, "idish bo'sh");
+    if (millis() - lastTankAlert > ALERT_GAP_MS || lastTankAlert == 0) {
+      notify("🚨 Suv idishi bo'shab qoldi! Barcha nasoslar to'xtatildi.");
+      lastTankAlert = millis();
+    }
+  }
+  tankEmpty = empty;
+
+  for (int i = 0; i < 4; i++) {
+    Zone& z = zones[i];
+    z.moist = readMoisture(SOIL_PINS[i]);
+
+    if (z.pump && millis() - z.pumpSince > MAX_PUMP_MS) {
+      setPump(i, false, "xavfsizlik: 20 daqiqa o'tdi, sensorni tekshiring");
+      continue;
+    }
+    if (z.autoMode) {
+      if (z.moist < z.minM && !z.pump) setPump(i, true, "avto: namlik past");
+      else if (z.pump && z.moist >= (z.minM + z.maxM) / 2.0 + 6) setPump(i, false, "avto: me'yorga yetdi");
+    } else if (z.moist < z.minM - 5 && millis() - z.lastDryAlert > ALERT_GAP_MS) {
+      notify(String("🌵 ") + z.name + ": namlik " + String(z.moist, 0) + "%. Avto rejim o'chiq — /sugor " + (i + 1) + " yuboring.");
+      z.lastDryAlert = millis();
+    }
+  }
+}
+
+int zoneArg(const String& text) {
+  int sp = text.indexOf(' ');
+  if (sp < 0) return -1;
+  int n = text.substring(sp + 1).toInt();
+  return (n >= 1 && n <= 4) ? n - 1 : -1;
+}
+
+void handleMessages(int count) {
+  for (int m = 0; m < count; m++) {
+    String chat = bot.messages[m].chat_id;
+    String text = bot.messages[m].text;
+    text.trim();
+    if (chat != CHAT_ID) { bot.sendMessage(chat, "Bu qurilmani boshqarishga ruxsatingiz yo'q.", ""); continue; }
+
+    if (text.startsWith("/start") || text.startsWith("/yordam")) {
+      bot.sendMessage(chat, "AquaSmart buyruqlari:\n/holat — holat\n/sugor N — N-zonani sug'orish\n/toxtat N — to'xtatish\n/avto N — avto rejimni almashtirish", "");
+    } else if (text.startsWith("/holat")) {
+      bot.sendMessage(chat, statusText(), "");
+    } else if (text.startsWith("/sugor")) {
+      int i = zoneArg(text);
+      if (i < 0) bot.sendMessage(chat, "Zona raqamini yozing: /sugor 1", "");
+      else setPump(i, true, "Telegram orqali");
+    } else if (text.startsWith("/toxtat")) {
+      int i = zoneArg(text);
+      if (i < 0) bot.sendMessage(chat, "Zona raqamini yozing: /toxtat 1", "");
+      else setPump(i, false, "Telegram orqali");
+    } else if (text.startsWith("/avto")) {
+      int i = zoneArg(text);
+      if (i < 0) { bot.sendMessage(chat, "Zona raqamini yozing: /avto 1", ""); continue; }
+      zones[i].autoMode = !zones[i].autoMode;
+      bot.sendMessage(chat, String(zones[i].name) + ": avto rejim " + (zones[i].autoMode ? "yoqildi" : "o'chirildi"), "");
+    } else {
+      bot.sendMessage(chat, "Tushunmadim. /yordam yuboring.", "");
+    }
+  }
+}
+
+void handleApi() {
+  JsonDocument doc;
+  doc["harorat"] = airTemp;
+  doc["havo_namligi"] = airHum;
+  doc["idish_bosh"] = tankEmpty;
+  JsonArray arr = doc["zonalar"].to<JsonArray>();
+  for (int i = 0; i < 4; i++) {
+    JsonObject o = arr.add<JsonObject>();
+    o["id"] = i + 1;
+    o["nomi"] = zones[i].name;
+    o["namlik"] = round(zones[i].moist);
+    o["min"] = zones[i].minM;
+    o["max"] = zones[i].maxM;
+    o["nasos"] = zones[i].pump;
+    o["avto"] = zones[i].autoMode;
+  }
+  String out;
+  serializeJson(doc, out);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(200, "application/json", out);
+}
+
+void setup() {
+  Serial.begin(115200);
+  for (int i = 0; i < 4; i++) { pinMode(RELAY_PINS[i], OUTPUT); setRelay(i, false); }
+  pinMode(FLOAT_PIN, INPUT_PULLUP);
+  analogReadResolution(12);
+  dht.begin();
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  Serial.print("Wi-Fi ga ulanmoqda");
+  for (int k = 0; k < 40 && WiFi.status() != WL_CONNECTED; k++) { delay(500); Serial.print("."); }
+  Serial.println();
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print("Ulandi. IP: ");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println("Wi-Fi yo'q: avto sug'orish baribir ishlaydi.");
+  }
+
+  tls.setCACert(TELEGRAM_CERTIFICATE_ROOT);
+  server.on("/api", handleApi);
+  server.begin();
+
+  readSensors();
+  notify("✅ AquaSmart qurilmasi ishga tushdi.\n\n" + statusText());
+}
+
+void loop() {
+  server.handleClient();
+
+  if (millis() - lastRead > READ_EVERY_MS) {
+    lastRead = millis();
+    readSensors();
+  }
+
+  if (WiFi.status() != WL_CONNECTED) {
+    static unsigned long lastTry = 0;
+    if (millis() - lastTry > 30000) { lastTry = millis(); WiFi.reconnect(); }
+    return;
+  }
+
+  if (millis() - lastBot > BOT_EVERY_MS) {
+    lastBot = millis();
+    int n = bot.getUpdates(bot.last_message_received + 1);
+    while (n) {
+      handleMessages(n);
+      n = bot.getUpdates(bot.last_message_received + 1);
+    }
+  }
+}
+</script>
+</div>
+
+<nav class="tabs"><div class="in">
+  <button data-v="bosh" class="on"><span class="ic">🏠</span>Bosh</button>
+  <button data-v="doktor"><span class="ic">🌿</span>Doktor</button>
+  <button data-v="agronom"><span class="ic">👨‍🌾</span>Agronom</button>
+  <button data-v="xarita"><span class="ic">🗺️</span>Xarita</button>
+  <button data-v="yana"><span class="ic">☰</span>Yana</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+function now(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(n){return Math.round(n).toLocaleString("ru-RU")}
+const store={get(k,d){try{const v=localStorage.getItem("aq_"+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem("aq_"+k,JSON.stringify(v))}catch{}}};
+const MONTHS=["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
+const CUR_M=new Date().getMonth()+1;
+
+/* ================= DATA ================= */
+const REGIONS=[
+  {k:"qq",n:"Qoraqalpog'iston",a:"QQR",c:1,r:1},{k:"nv",n:"Navoiy",a:"NAV",c:3,r:1},{k:"jz",n:"Jizzax",a:"JIZ",c:4,r:1},
+  {k:"sd",n:"Sirdaryo",a:"SIR",c:5,r:1},{k:"ts",n:"Toshkent sh.",a:"TSH",c:6,r:1},{k:"tv",n:"Toshkent vil.",a:"TVL",c:7,r:1},
+  {k:"xr",n:"Xorazm",a:"XOR",c:2,r:2},{k:"bx",n:"Buxoro",a:"BUX",c:3,r:2},{k:"sm",n:"Samarqand",a:"SAM",c:4,r:2},
+  {k:"nm",n:"Namangan",a:"NAM",c:7,r:2},{k:"an",n:"Andijon",a:"AND",c:8,r:2},
+  {k:"qd",n:"Qashqadaryo",a:"QAS",c:4,r:3},{k:"fr",n:"Farg'ona",a:"FAR",c:7,r:3},{k:"sx",n:"Surxondaryo",a:"SUR",c:5,r:4}];
+const RN=k=>REGIONS.find(r=>r.k===k)?.n||k;
+
+const profile=Object.assign({name:"",reg:"tv",lang:"lat",big:false},store.get("profile",{}));
+
+const zones=[
+  {id:1,name:"Paxta dalasi",em:"🌱",crop:"paxta",area:2.0,moist:46,min:40,max:65,pump:false,auto:true,ill:null,rate:0.35,ok:85,tot:100,base:3.5},
+  {id:2,name:"Pomidor issiqxonasi",em:"🍅",crop:"pomidor",area:0.3,moist:33,min:55,max:75,pump:false,auto:true,ill:null,rate:0.55,ok:78,tot:100,base:45},
+  {id:3,name:"Uzumzor",em:"🍇",crop:"uzum",area:1.2,moist:58,min:45,max:65,pump:false,auto:true,ill:null,rate:0.3,ok:90,tot:100,base:12},
+  {id:4,name:"Bodring",em:"🥒",crop:"bodring",area:0.2,moist:71,min:60,max:80,pump:false,auto:false,ill:null,rate:0.6,ok:88,tot:100,base:30},
+];
+const W={temp:14,hum:55};
+const days=[
+  {d:"Bugun",ic:"⛅",t:14,rain:10},{d:"Ertaga",ic:"🌧️",t:9,rain:80},
+  {d:"Juma",ic:"🌦️",t:11,rain:40},{d:"Shanba",ic:"☀️",t:13,rain:0},{d:"Yakshanba",ic:"☀️",t:15,rain:0}];
+let waterToday=1240,tank=72,monthSaved=412;
+const alerts=[
+  {ic:"💧",t:"Pomidor issiqxonasida namlik past (33%). Avto-sug'orish yoqildi.",time:"18:02"},
+  {ic:"🌧️",t:"Ertaga 80% ehtimol bilan yomg'ir. Ochiq dalalarni sug'orish kechiktirildi.",time:"07:15"},
+];
+const checks=[];
+
+/* crop calendar (months 1-12, wrap allowed) */
+const CAL={
+  paxta:{n:"Paxta",em:"🌱",p:[[12,2,"🧂","Sho'r yuvish va kuzgi shudgor"],[3,3,"🚜","Yerni ekishga tayyorlash"],[4,4,"🌱","Chigit ekish (tuproq +12°C dan isiganda)"],[5,5,"✂️","Yagana qilish, chopiq, birinchi oziqlantirish"],[6,8,"💧","Asosiy sug'orish davri (har 10–15 kunda)"],[7,7,"🌿","Chilpish (chekanka)"],[9,9,"🍂","Defoliatsiya"],[9,11,"🧺","Paxta terimi"]]},
+  bugdoy:{n:"Bug'doy",em:"🌾",p:[[9,10,"🌱","Kuzgi bug'doy ekish"],[10,11,"💧","Unib chiqish uchun sug'orish"],[12,1,"❄️","Qishlash, ekinlarni kuzatish"],[2,3,"🧪","Azotli o'g'it bilan oziqlantirish"],[3,5,"💧","Bahorgi sug'orish (2–3 marta)"],[4,5,"🔎","Zang kasalligini kuzatish va ishlov berish"],[6,6,"🌾","Hosilni o'rish"]]},
+  pomidor:{n:"Pomidor",em:"🍅",p:[[2,3,"🌱","Ko'chat yetishtirish"],[4,5,"🪴","Ochiq yerga ko'chat o'tqazish"],[5,9,"💧","Tomchilatib sug'orish, chopiq"],[6,10,"🍅","Ochiq maydon hosili"],[8,8,"🏠","Issiqxonaga kuzgi ko'chat o'tqazish"],[10,1,"🔎","Issiqxonada fitoftorozni kuzatish, shamollatish"],[11,1,"🍅","Issiqxona hosili"]]},
+  uzum:{n:"Uzum",em:"🍇",p:[[3,4,"🍇","Tokni ochish va butash"],[4,5,"🧪","Bahorgi oziqlantirish"],[5,7,"🛡️","Oidium va mildyuga qarshi ishlov"],[5,9,"💧","Sug'orish (gullash paytida kamaytiriladi)"],[8,10,"🧺","Hosil yig'ish"],[11,11,"❄️","Tokni qishga ko'mish, nam to'yintiruvchi sug'orish"]]},
+  bodring:{n:"Bodring",em:"🥒",p:[[1,3,"🏠","Issiqxonada qishki-bahorgi aylanma"],[5,5,"🌱","Ochiq yerga ekish"],[6,8,"💧","Har 2–3 kunda sug'orish, hosil yig'ish"],[9,12,"🏠","Issiqxonada kuzgi aylanma, peronosporozni kuzatish"]]},
+};
+const inM=(f,t,m)=>f<=t?(m>=f&&m<=t):(m>=f||m<=t);
+const tasksFor=(c,m)=>CAL[c].p.filter(p=>inM(p[0],p[1],m));
+
+/* disease reports (sample) */
+const DIS={pomidor:["Fitoftoroz","Alternarioz"],bodring:["Peronosporoz","Un-shudring"],bugdoy:["Sariq zang","Qo'ng'ir zang"],paxta:["Vilt (so'lish)","Ildiz chirishi"],uzum:["Oidium","Mildyu"]};
+const SEED=[["tv","pomidor",0,7],["tv","bodring",0,3],["tv","bugdoy",0,1],["ts","pomidor",0,2],["sm","bugdoy",0,5],["sm","pomidor",0,2],["fr","pomidor",0,4],["fr","bodring",0,3],
+  ["an","pomidor",0,3],["an","bodring",1,1],["nm","pomidor",1,2],["nm","bodring",0,1],["qd","bugdoy",0,3],["qd","bugdoy",1,1],["sx","pomidor",0,2],["bx","bugdoy",1,2],["xr","bugdoy",0,1],
+  ["jz","bugdoy",0,2],["sd","bugdoy",1,1],["nv","pomidor",1,1],["sm","uzum",0,1]];
+const reports=[];let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+SEED.forEach(([v,e,di,n])=>{for(let i=0;i<n;i++)reports.push({v,e,k:DIS[e][di],d:Math.floor(rnd()*13),me:false})});
+
+/* ================= CYRILLIC ================= */
+const CY={a:"а",b:"б",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",c:"с",w:"в"};
+const TWO={"o'":"ў","g'":"ғ",sh:"ш",ch:"ч",yo:"ё",yu:"ю",ya:"я",ye:"е"};
+function toCyr(s){
+  s=s.replace(/[’ʻʼ‘`]/g,"'");
+  return s.replace(/o'|g'|sh|ch|yo|yu|ya|ye|[a-z]|'(?=[a-z])/gi,(m,off,str)=>{
+    const low=m.toLowerCase();let r;
+    if(TWO[low]) r=TWO[low];
+    else if(m==="'") r="ъ";
+    else if(low==="e"){const p=str[off-1];r=(!p||!/[a-zA-Z'ʻ’]/.test(p))?"э":"е"}
+    else r=CY[low]||m;
+    return m[0]!==m[0].toLowerCase()?r.toUpperCase():r;
+  });
+}
+/* ================= RUSSIAN ================= */
+const RU={
+/* header, nav, common */
+"Aqlli sug'orish + o'simlik doktori":"Умный полив + доктор растений","Jonli":"Онлайн","Bosh":"Главная","Doktor":"Доктор","Agronom":"Агроном","Xarita":"Карта","Yana":"Ещё",
+"← Orqaga":"← Назад","Orqaga":"Назад","Kalendar →":"Календарь →","Xarita →":"Карта →",
+/* home */
+"AI tavsiya tayyorlanmoqda…":"ИИ готовит совет…","Bugun sarflangan suv":"Расход воды сегодня","Suv tejaldi (oy)":"Сэкономлено воды (месяц)","an'anaviy usulga nisbatan":"по сравнению с традиционным способом",
+"Suv idishi":"Резервуар воды","Havo":"Погода","Havo namligi":"Влажность воздуха","L tejaldi":"л сэкономлено","Ob-havo prognozi":"Прогноз погоды","5 kun":"5 дней","Bu oy qilinadigan ishlar":"Работы в этом месяце",
+"Dala zonalari":"Зоны поля","har 3 soniyada yangilanadi":"обновляется каждые 3 секунды","Xayrli tong":"Доброе утро","Xayrli kun":"Добрый день","Xayrli kech":"Добрый вечер",
+"Bugun":"Сегодня","Ertaga":"Завтра","Juma":"Пятница","Shanba":"Суббота","Yakshanba":"Воскресенье",
+"Paxta dalasi":"Хлопковое поле","Pomidor issiqxonasi":"Теплица томатов","Uzumzor":"Виноградник","sug'orilmoqda":"идёт полив","Tuproq namligi":"Влажность почвы","Me'yor":"Норма","Holat":"Состояние",
+"Nasos yoniq":"Насос включён","Nasos o'chiq":"Насос выключен","To'xtatish":"Остановить","Sug'orish":"Полить","Avto":"Авто","Kasallik":"Болезнь","Quruq":"Сухо","Juda nam":"Слишком влажно","Me'yorda":"В норме",
+"Bu oy maxsus ish yo'q":"В этом месяце особых работ нет","nasos yoqildi":"насос включён","nasos o'chirildi":"насос выключен","qo'lda":"вручную","avto: namlik past":"авто: низкая влажность",
+"avto: me'yorga yetdi":"авто: норма достигнута","kasallik: ortiqcha namlik zararli":"болезнь: лишняя влага вредна","AI agronom":"ИИ-агроном","avto rejim yoqildi":"авторежим включён","avto rejim o'chirildi":"авторежим выключен",
+"Pomidor issiqxonasida namlik past (33%). Avto-sug'orish yoqildi.":"В теплице томатов низкая влажность (33%). Автополив включён.",
+"Ertaga 80% ehtimol bilan yomg'ir. Ochiq dalalarni sug'orish kechiktirildi.":"Завтра дождь с вероятностью 80%. Полив открытых полей отложен.",
+"Tarqalish xavfi":"Риск распространения","tarqalish xavfi":"риск распространения","14 kunda":"за 14 дней","ta holat":"случаев","Profilaktik ishlov bering.":"Проведите профилактическую обработку.",
+"Kasallik aniqlandi":"Обнаружена болезнь","Zamburug' tarqalmasligi uchun sug'orish kamaytirildi, barglarga suv tegmasligi kerak. Davolash rejasi Doktor bo'limida.":"Чтобы грибок не распространялся, полив уменьшен, вода не должна попадать на листья. План лечения в разделе «Доктор».",
+"Ertaga yomg'ir kutilmoqda":"Завтра ожидается дождь","Ochiq dalalarni bugun sug'ormang, taxminan":"Не поливайте сегодня открытые поля, сэкономится примерно","litr suv tejaladi.":"литров воды.",
+"Faqat shu zonalar sug'orilmoqda:":"Поливаются только:","ta zona suvga muhtoj":"зон(ы) нуждаются в воде","Avto rejim yoqilgan zonalar o'zi sug'oriladi.":"Зоны с авторежимом польются сами.",
+"Hamma zona me'yorda":"Все зоны в норме","Eng yaxshi sug'orish vaqti: ertalab 5:00–8:00, bug'lanish kam.":"Лучшее время полива: утром 5:00–8:00, испарение минимально.",
+/* crops, diseases, regions */
+"Paxta":"Хлопок","Bug'doy":"Пшеница","Pomidor":"Томат","Uzum":"Виноград","Bodring":"Огурцы","G'o'za":"Хлопчатник","Hammasi":"Все",
+"Fitoftoroz":"Фитофтороз","Alternarioz":"Альтернариоз","Peronosporoz":"Пероноспороз","Un-shudring":"Мучнистая роса","Sariq zang":"Жёлтая ржавчина","Qo'ng'ir zang":"Бурая ржавчина",
+"Vilt (so'lish)":"Вилт (увядание)","Ildiz chirishi":"Корневая гниль","Oidium":"Оидиум","Mildyu":"Милдью","Oidium (un-shudring)":"Оидиум (мучнистая роса)","Peronosporoz (soxta un-shudring)":"Пероноспороз (ложная мучнистая роса)","Sog'lom":"Здоров",
+"Qoraqalpog'iston":"Каракалпакстан","Navoiy":"Навои","Jizzax":"Джизак","Sirdaryo":"Сырдарья","Toshkent sh.":"г. Ташкент","Toshkent vil.":"Ташкентская обл.","Xorazm":"Хорезм","Buxoro":"Бухара",
+"Samarqand":"Самарканд","Namangan":"Наманган","Andijon":"Андижан","Qashqadaryo":"Кашкадарья","Farg'ona":"Фергана","Surxondaryo":"Сурхандарья",
+/* doctor */
+"O'simlik doktori":"Доктор растений","Bargni rasmga oling. AI kasallikni aniqlaydi, davolash yo'lini aytadi va sug'orishni avtomatik moslaydi.":"Сфотографируйте лист. ИИ определит болезнь, подскажет лечение и автоматически настроит полив.",
+"Rasm olish yoki yuklash":"Сделать или загрузить фото","Barg yaqindan, yorug' joyda tushirilsin":"Снимайте лист крупно, при хорошем освещении","Qaysi zonadan?":"Из какой зоны?",
+"Kasallik bo'lsa, xaritaga anonim qo'shish (qo'shni fermerlarni ogohlantirish)":"Если есть болезнь, анонимно добавить на карту (предупредить соседних фермеров)","Tahlil qilish":"Анализировать","Boshqa rasm":"Другое фото",
+"Tekshiruvlar tarixi":"История проверок","Hali tekshiruv yo'q":"Проверок пока нет","Ovozni ijro etib bo'lmadi":"Не удалось воспроизвести звук","Ovozli eshitish":"Прослушать","Rasmni o'qib bo'lmadi":"Не удалось прочитать изображение",
+"AI bargni tahlil qilmoqda…":"ИИ анализирует лист…","Odatda 5–15 soniya":"Обычно 5–15 секунд","AI ishonchi":"Уверенность ИИ","Moslik":"Совпадение","Xavf: yuqori":"Риск: высокий","Xavf: o'rta":"Риск: средний","Xavf: past":"Риск: низкий",
+"Belgilar":"Признаки","Davolash":"Лечение","Oldini olish":"Профилактика","AquaSmart sug'orishni moslashtirdi":"AquaSmart скорректировал полив","namlik me'yori":"норма влажности","Namlik me'yori":"Норма влажности","aniqlandi":"выявлен","o'zgartirildi":"изменена",
+"Xaritaga anonim qo'shildi. Viloyatingizdagi fermerlar ogohlantiriladi.":"Анонимно добавлено на карту. Фермеры вашей области будут предупреждены.",
+"Kimyoviy preparat bilan ishlaganda qo'lqop va niqob taqing, yorliqdagi me'yor va hosil yig'ishgacha kutish muddatiga rioya qiling.":"При работе с химическими препаратами надевайте перчатки и маску, соблюдайте норму с этикетки и срок ожидания до сбора урожая.",
+"Agronomdan so'rash":"Спросить агронома",
+"Namuna natija: AI bu oynada yoqilmagan. Aniqroq natija uchun pastdagi «AI'siz tashxis» bo'limida belgilarni belgilang.":"Примерный результат: ИИ в этом окне не включён. Для точного результата отметьте признаки в разделе «Диагноз без ИИ» ниже.",
+"Bu natija siz belgilagan belgilar asosida, AI'siz chiqarildi. Rasm bilan AI tahlili aniqroq bo'ladi.":"Этот результат получен без ИИ, по отмеченным вами признакам. Анализ фото с ИИ точнее.",
+"AI'siz tashxis (oflayn)":"Диагноз без ИИ (офлайн)","AI ishlamasa yoki internet sekin bo'lsa: ko'rgan belgilaringizni belgilang, ilova o'z bilim bazasidan eng mos kasallikni topadi.":"Если ИИ не работает или интернет медленный: отметьте замеченные признаки, и приложение найдёт подходящую болезнь в своей базе знаний.",
+"Qaysi zona?":"Какая зона?","Kasallik bo'lsa, xaritaga anonim qo'shish":"Если есть болезнь, анонимно добавить на карту","Tashxis qo'yish":"Поставить диагноз","Kamida bitta belgini belgilang yoki «belgi yo'q» ni tanlang":"Отметьте хотя бы один признак",
+"Belgilar belgilanmadi":"Признаки не отмечены","Aniq tashxis qo'yib bo'lmadi":"Не удалось поставить точный диагноз",
+"Belgilangan belgilar bu ekinning ma'lum kasalliklariga mos kelmadi.":"Отмеченные признаки не совпадают с известными болезнями этой культуры.",
+"Rasmga olib AI tahlilidan o'tkazing yoki tuman agronomiga ko'rsating.":"Сфотографируйте и проверьте через ИИ или покажите районному агроному.",
+"Namlikni me'yorda ushlang":"Поддерживайте влажность в норме","Haftada bir marta barglarni ko'zdan kechiring":"Раз в неделю осматривайте листья",
+"Barglarda qo'ng'ir yoki qora dog'lar":"Бурые или чёрные пятна на листьях","Dog'larda nishonga o'xshash halqalar bor":"На пятнах концентрические кольца, как мишень","Barglar sarg'ayib, pastdan yuqoriga qurimoqda":"Листья желтеют и засыхают снизу вверх",
+"Barg orqasida oq, kulrang yoki binafsharang g'ubor":"Белый, серый или фиолетовый налёт с нижней стороны листа","Barg ustida oq un sepilgandek qatlam":"Белый мучнистый налёт на листе","Barg ustida burchakli sariq dog'lar":"Угловатые жёлтые пятна на листе",
+"Barg ustida moysimon sariq dog'lar":"Маслянистые жёлтые пятна на листе","O'simlik sug'organdan keyin ham so'lib turadi":"Растение вянет даже после полива","Poya kesilganda ichida qo'ng'ir tomirlar":"На срезе стебля бурые сосуды",
+"Ildiz bo'g'zi qorayib chirigan":"Корневая шейка почернела и загнила","Meva yoki g'ujumda dog', chirish":"Пятна или гниль на плодах и ягодах","Nam havoda dog'lar tez kattalashadi":"В сырую погоду пятна быстро растут",
+/* DEMO / knowledge base */
+"Barg chetlarida qo'ng'ir-qora dog'lar":"Буро-чёрные пятна по краям листьев","Dog' atrofida och yashil halqa":"Светло-зелёный ободок вокруг пятна","Nam havoda barg orqasida oq g'ubor":"В сырую погоду белый налёт снизу листа",
+"Zararlangan barglarni olib tashlab, daladan uzoqda yo'q qiling":"Удалите поражённые листья и уничтожьте их подальше от поля","Mis saqlovchi preparat (masalan, Bordo suyuqligi) bilan yorliqdagi me'yorda purkang":"Опрыскайте медьсодержащим препаратом (например, бордоской жидкостью) по норме с этикетки",
+"7–10 kundan keyin takrorlang":"Повторите через 7–10 дней","Barglarga suv tegizmang, tomchilatib sug'oring":"Не мочите листья, поливайте капельно","Issiqxonani muntazam shamollating":"Регулярно проветривайте теплицу","Ko'chatlar orasini siyrak qiling":"Сажайте рассаду реже",
+"Zamburug' namlikda tez tarqaladi, shuning uchun namlik me'yori kamaytirildi.":"Грибок быстро распространяется во влаге, поэтому норма влажности снижена.","3 kunda tarqalish to'xtamasa, tuman agronomiga murojaat qiling.":"Если за 3 дня распространение не остановится, обратитесь к районному агроному.",
+"Barglarda sarg'ish-qo'ng'ir dog'lar":"Желтовато-бурые пятна на листьях","Barglar so'lib, osilib qoladi":"Листья вянут и обвисают","Poya kesimida qo'ng'ir tomirlar":"Бурые сосуды на срезе стебля",
+"Kuchli zararlangan o'simliklarni ildizi bilan sug'urib oling":"Сильно поражённые растения выдерните с корнем","Ortiqcha sug'orishni to'xtating":"Прекратите избыточный полив","Kaliyli o'g'it bilan oziqlantiring":"Подкормите калийным удобрением",
+"Almashlab ekishni qo'llang":"Применяйте севооборот","Vilt'ga chidamli navlarni tanlang":"Выбирайте сорта, устойчивые к вилту","Ortiqcha namlik ildizni zaiflashtiradi.":"Избыточная влага ослабляет корни.","Dalaning katta qismi zararlansa, agronom bilan maslahatlashing.":"Если поражена большая часть поля, посоветуйтесь с агрономом.",
+"Barg va g'ujumlarda oq-kulrang un kabi g'ubor":"Бело-серый мучнистый налёт на листьях и гроздьях","Barglar buralib qoladi":"Листья скручиваются","Oltingugurt saqlovchi preparat bilan yorliqdagi me'yorda ishlov bering":"Обработайте серосодержащим препаратом по норме с этикетки",
+"10–14 kunda takrorlang":"Повторите через 10–14 дней","Tokni siyraklashtirib, shamollatishni yaxshilang":"Прореживайте лозу для лучшего проветривания","Bahorda profilaktik ishlov bering":"Весной проведите профилактическую обработку",
+"Havo namligini kamaytirish uchun sug'orish biroz qisqartirildi.":"Полив немного сокращён, чтобы снизить влажность воздуха.","G'ujumlar yorila boshlasa, mutaxassisga murojaat qiling.":"Если ягоды начнут трескаться, обратитесь к специалисту.",
+"Barg ustida sarg'ish burchakli dog'lar":"Желтоватые угловатые пятна на листе","Barg orqasida binafsharang g'ubor":"Фиолетовый налёт снизу листа","Zararlangan barglarni olib tashlang":"Удалите поражённые листья","Mis saqlovchi preparat bilan yorliqdagi me'yorda purkang":"Опрыскайте медьсодержащим препаратом по норме с этикетки",
+"Kechqurun sug'ormang":"Не поливайте вечером","Issiqxonada namlikni 85% dan oshirmang":"Не допускайте влажности в теплице выше 85%","Kasallik nam muhitda tez rivojlanadi.":"Болезнь быстро развивается во влажной среде.","Issiqxonaning yarmidan ko'pi zararlansa, agronomga murojaat qiling.":"Если поражено больше половины теплицы, обратитесь к агроному.",
+"Pastki barglarda nishonga o'xshash halqali qo'ng'ir dog'lar":"Бурые пятна с кольцами, как мишень, на нижних листьях","Dog' atrofidagi barg sarg'ayadi":"Лист вокруг пятна желтеет","Barglar pastdan yuqoriga qurib boradi":"Листья засыхают снизу вверх",
+"Pastki zararlangan barglarni olib tashlang":"Удалите нижние поражённые листья","Mis yoki mankotseb saqlovchi preparat bilan yorliqdagi me'yorda purkang":"Опрыскайте препаратом с медью или манкоцебом по норме с этикетки","10–14 kundan keyin takrorlang":"Повторите через 10–14 дней",
+"O'simlik qoldiqlarini daladan olib chiqing":"Убирайте растительные остатки с поля","Azotli o'g'itni me'yoridan oshirmang":"Не превышайте норму азотных удобрений","Barglar uzoq nam turmasligi uchun sug'orish biroz kamaytirildi.":"Полив немного уменьшен, чтобы листья не оставались долго влажными.",
+"Mevalarda dog' paydo bo'lsa, agronomga murojaat qiling.":"Если появятся пятна на плодах, обратитесь к агроному.",
+"Ildiz bo'g'zi qorayib, yumshab qolgan":"Корневая шейка почернела и размягчилась","O'simlik sug'organdan keyin ham so'liydi":"Растение вянет даже после полива","Yosh o'simliklar yiqilib qoladi":"Молодые растения полегают",
+"Kasal o'simliklarni ildizi bilan olib tashlang":"Удалите больные растения с корнем","Sug'orishni kamaytiring, tuproq yuzasini yumshating":"Уменьшите полив, разрыхлите поверхность почвы","Trixodermali biopreparatni yorliqdagi me'yorda qo'llang":"Примените биопрепарат с триходермой по норме с этикетки",
+"Urug'ni ekishdan oldin dorilang":"Протравите семена перед посевом","Dalada suv to'planib qolmasin":"Не допускайте застоя воды на поле","Ortiqcha nam ildiz chirishini kuchaytiradi.":"Избыток влаги усиливает корневую гниль.","Kasallik dalaning ko'p qismiga tarqalsa, agronomga murojaat qiling.":"Если болезнь охватит большую часть поля, обратитесь к агроному.",
+"Barg ustida moysimon sariq dog'lar ":"Маслянистые жёлтые пятна на листе ","Barg orqasida oq paxtasimon g'ubor":"Белый ватообразный налёт снизу листа","G'ujumlar qo'ng'ir tusga kirib quriydi":"Ягоды буреют и засыхают",
+"Mis saqlovchi preparat bilan yorliqdagi me'yorda ishlov bering":"Обработайте медьсодержащим препаратом по норме с этикетки","Yomg'irdan keyin 7–10 kunda takrorlang":"После дождя повторите через 7–10 дней","Barglarga suv tegizmang":"Не мочите листья",
+"Mildyu nam muhitda tez rivojlanadi.":"Милдью быстро развивается во влажной среде.","Hosil xavf ostida bo'lsa, mutaxassisga murojaat qiling.":"Если урожай под угрозой, обратитесь к специалисту.",
+"Barg ustida oq un sepilgandek qatlam ":"Белый мучнистый налёт на листе ","Barglar sarg'ayib quriydi":"Листья желтеют и засыхают","Kuchli zararlangan barglarni olib tashlang":"Удалите сильно поражённые листья","Issiqxonani shamollating":"Проветривайте теплицу",
+"Harorat keskin o'zgarishiga yo'l qo'ymang":"Не допускайте резких перепадов температуры","Havo namligini biroz kamaytirish uchun.":"Чтобы немного снизить влажность воздуха.","Bir haftada tarqalish to'xtamasa, agronomga murojaat qiling.":"Если за неделю распространение не остановится, обратитесь к агроному.",
+/* chat */
+"AI Agronom":"ИИ-агроном","Yozib yoki gapirib so'rang. Agronom sensorlar, xarita va kalendarni ko'radi, nasoslarni boshqara oladi.":"Спросите текстом или голосом. Агроном видит датчики, карту и календарь и может управлять насосами.",
+"Savolingizni yozing…":"Напишите ваш вопрос…","Bugun qaysi zonani sug'oray?":"Какую зону полить сегодня?","Viloyatimda qanday kasalliklar tarqalgan?":"Какие болезни распространены в моей области?","Bu oy qanday ishlar qilish kerak?":"Какие работы нужны в этом месяце?",
+"Hosilni qanday oshirsam bo'ladi?":"Как повысить урожай?","Suvni qanday tejash mumkin?":"Как сэкономить воду?","AI hozir yoqilmagan":"ИИ сейчас не включён","Eshitish":"Слушать",
+"Assalomu alaykum! 👋 Men AquaSmart agronomiman. Dalangizdagi sensorlarni, viloyatingizdagi kasalliklarni va ekin kalendarini ko'ra olaman. Yozing yoki 🎤 tugmasini bosib gapiring.":"Здравствуйте! 👋 Я агроном AquaSmart. Вижу датчики на вашем поле, болезни в вашей области и календарь культур. Напишите или нажмите 🎤 и говорите.",
+"Assalomu alaykum! AI agronom hozir yoqilmagan. AI yoqilgach, savollaringizga javob beraman va dalangizni boshqarishda yordam beraman.":"Здравствуйте! ИИ-агроном сейчас не включён. Когда ИИ включится, я отвечу на вопросы и помогу управлять полем.",
+"Biroz kuting, juda ko'p so'rov yuborildi.":"Подождите немного, отправлено слишком много запросов.","AI'ga ruxsat berilmadi.":"Доступ к ИИ не разрешён.","Xatolik yuz berdi, qaytadan urinib ko'ring.":"Произошла ошибка, попробуйте ещё раз.","Mikrofonga ruxsat berilmadi":"Нет доступа к микрофону",
+/* map */
+"Kasallik tarqalish xaritasi":"Карта распространения болезней","Fermerlar aniqlagan kasalliklar viloyatlar bo'yicha, oxirgi 14 kun. Bir viloyatda bir kasallik 5 marta va undan ko'p uchrasa, tarqalish xavfi e'lon qilinadi.":"Болезни, выявленные фермерами, по областям за последние 14 дней. Если одна болезнь встречается в области 5 раз и более, объявляется риск распространения.",
+"Sizning viloyatingiz":"Ваша область","Oxirgi 14 kunda kasallik qayd etilmagan":"За последние 14 дней болезней не зафиксировано","Sizning hisobotlaringiz":"Ваши отчёты","haqiqiy":"реальных",
+"Xaritada namuna hisobotlar ham ko'rsatilgan. Siz va boshqa fermerlar aniqlagan kasalliklar umumiy bazaga yoziladi va ilova ulashilgan hamma uchun ko'rinadi. Hisobot qo'shish uchun ilovaga kamida \"Contributor\" ruxsati kerak.":"На карте показаны и примерные отчёты. Болезни, выявленные вами и другими фермерами, записываются в общую базу и видны всем, с кем поделились приложением. Чтобы добавлять отчёты, нужен доступ не ниже «Contributor».",
+"Umumiy baza ulangan":"Общая база подключена","ta haqiqiy hisobot (14 kun)":"реальных отчётов (14 дней)","Umumiy bazaga ulanmoqda…":"Подключение к общей базе…","Umumiy baza javob bermayapti. Hisobotlar shu qurilmada saqlanadi.":"Общая база не отвечает. Отчёты сохраняются на этом устройстве.",
+"Umumiy baza bu oynada mavjud emas. Hisobotlar faqat shu qurilmada ko'rinadi.":"Общая база недоступна в этом окне. Отчёты видны только на этом устройстве.","Umumiy bazaga yozib bo'lmadi. Hisobot shu qurilmada saqlandi.":"Не удалось записать в общую базу. Отчёт сохранён на этом устройстве.",
+"Umumiy bazaga qo'shildi":"Добавлено в общую базу",
+/* more, roadmap */
+"Ekin kalendari":"Календарь культур","Qachon nima qilish kerak":"Что и когда делать","Hosil prognozi":"Прогноз урожая","Bu yil qancha hosil":"Сколько урожая в этом году","Tejash kalkulyatori":"Калькулятор экономии",
+"Tizim necha oyda o'zini oqlaydi":"За сколько система окупится","Hisobot":"Отчёт","Suv, elektr, ogohlantirishlar":"Вода, электричество, оповещения","Sozlamalar":"Настройки","Profil, til, shrift":"Профиль, язык, шрифт",
+"Qurilma va Telegram":"Устройство и Telegram","ESP32 sensorlarini ulash":"Подключение датчиков ESP32","Rivojlanish rejasi":"План развития","Tayyor":"Готово","Keyingi":"Далее","Kod tayyor":"Код готов",
+"Sensor paneli va avto-sug'orish":"Панель датчиков и автополив","AI o'simlik doktori":"ИИ-доктор растений","AI agronom (ovoz bilan)":"ИИ-агроном (с голосом)","Kirill / lotin yozuvi, katta shrift":"Кириллица / латиница, крупный шрифт",
+"Rus tili":"Русский язык","Fermerlar uchun umumiy ma'lumotlar bazasi":"Общая база данных для фермеров","Oflayn tashxis (AI'siz, belgilar bo'yicha)":"Офлайн-диагноз (без ИИ, по признакам)","ESP32 proshivkasi va Telegram bot":"Прошивка ESP32 и Telegram-бот",
+"Haqiqiy ob-havo ma'lumotlari (server kerak)":"Реальные данные о погоде (нужен сервер)","SMS ogohlantirish (SMS-shlyuz kerak)":"SMS-оповещения (нужен SMS-шлюз)","O'z AI modelini o'qitish (PlantVillage)":"Обучение своей модели ИИ (PlantVillage)",
+"Telegramda rasm orqali tashxis (server kerak)":"Диагноз по фото в Telegram (нужен сервер)",
+/* calendar, crops tasks */
+"Umumiy tavsiya. Viloyat va yil ob-havosiga qarab muddatlar 1–2 hafta farq qilishi mumkin.":"Общая рекомендация. В зависимости от области и погоды сроки могут сдвигаться на 1–2 недели.","bu oy":"этот месяц",
+"Yanvar":"Январь","Fevral":"Февраль","Mart":"Март","Aprel":"Апрель","May":"Май","Iyun":"Июнь","Iyul":"Июль","Avgust":"Август","Sentabr":"Сентябрь","Oktabr":"Октябрь","Noyabr":"Ноябрь","Dekabr":"Декабрь",
+"Sho'r yuvish va kuzgi shudgor":"Промывка засоления и зяблевая вспашка","Yerni ekishga tayyorlash":"Подготовка почвы к посеву","Chigit ekish (tuproq +12°C dan isiganda)":"Посев семян (когда почва прогреется выше +12°C)","Yagana qilish, chopiq, birinchi oziqlantirish":"Прореживание, рыхление, первая подкормка",
+"Asosiy sug'orish davri (har 10–15 kunda)":"Основной период полива (каждые 10–15 дней)","Chilpish (chekanka)":"Чеканка","Defoliatsiya":"Дефолиация","Paxta terimi":"Сбор хлопка",
+"Kuzgi bug'doy ekish":"Посев озимой пшеницы","Unib chiqish uchun sug'orish":"Полив для всходов","Qishlash, ekinlarni kuzatish":"Зимовка, наблюдение за посевами","Azotli o'g'it bilan oziqlantirish":"Подкормка азотным удобрением","Bahorgi sug'orish (2–3 marta)":"Весенний полив (2–3 раза)",
+"Zang kasalligini kuzatish va ishlov berish":"Контроль и обработка от ржавчины","Hosilni o'rish":"Уборка урожая",
+"Ko'chat yetishtirish":"Выращивание рассады","Ochiq yerga ko'chat o'tqazish":"Высадка рассады в открытый грунт","Tomchilatib sug'orish, chopiq":"Капельный полив, рыхление","Ochiq maydon hosili":"Урожай открытого грунта","Issiqxonaga kuzgi ko'chat o'tqazish":"Осенняя высадка рассады в теплицу",
+"Issiqxonada fitoftorozni kuzatish, shamollatish":"Контроль фитофтороза в теплице, проветривание","Issiqxona hosili":"Тепличный урожай",
+"Tokni ochish va butash":"Открытие и обрезка лозы","Bahorgi oziqlantirish":"Весенняя подкормка","Oidium va mildyuga qarshi ishlov":"Обработка от оидиума и милдью","Sug'orish (gullash paytida kamaytiriladi)":"Полив (во время цветения сокращается)","Hosil yig'ish":"Сбор урожая",
+"Tokni qishga ko'mish, nam to'yintiruvchi sug'orish":"Укрытие лозы на зиму, влагозарядковый полив",
+"Issiqxonada qishki-bahorgi aylanma":"Зимне-весенний оборот в теплице","Ochiq yerga ekish":"Посев в открытый грунт","Har 2–3 kunda sug'orish, hosil yig'ish":"Полив каждые 2–3 дня, сбор урожая","Issiqxonada kuzgi aylanma, peronosporozni kuzatish":"Осенний оборот в теплице, контроль пероноспороза",
+/* yield */
+"Sug'orish sifati, kasalliklar va ob-havoga qarab taxminiy hisob. Ma'lumot ko'paygan sari aniqligi oshadi.":"Примерный расчёт с учётом качества полива, болезней и погоды. Точность растёт по мере накопления данных.",
+"Sug'orish sifati":"Качество полива","O'simlik sog'ligi":"Здоровье растений","Ob-havo ta'siri":"Влияние погоды","o'rtacha":"в среднем","t/ga":"т/га",
+"Kasallikni davolash hosilni 10–18% saqlab qoladi.":"Лечение болезни сохранит 10–18% урожая.","Namlik tez-tez me'yordan chiqyapti: sug'orishni ertalabga o'tkazing yoki mulchalang.":"Влажность часто выходит за норму: перенесите полив на утро или замульчируйте.",
+"Namlikni me'yorda ushlash uchun avto rejimni yoqing.":"Включите авторежим, чтобы держать влажность в норме.","Zo'r! Sug'orish me'yorda bormoqda.":"Отлично! Полив идёт в норме.",
+/* calculator */
+"O'z dalangiz ma'lumotlarini kiriting va AquaSmart qancha tejashini ko'ring.":"Введите данные своего поля и узнайте, сколько сэкономит AquaSmart.","Ekin":"Культура","Maydon (gektar)":"Площадь (гектар)","Hozirgi sug'orish usuli":"Текущий способ полива",
+"Ariq / egat orqali":"По арыкам / бороздам","Yomg'irlatib":"Дождевание","Tomchilatib":"Капельный","Elektr narxi (so'm / kVt·s)":"Цена электроэнергии (сум / кВт·ч)","Suv uchun to'lov (so'm / m³)":"Плата за воду (сум / м³)","Tizim narxi (so'm)":"Стоимость системы (сум)",
+"Bir vaqtda tomchilatib sug'orishga ham o'tish":"Одновременно перейти на капельный полив","Suv tejash / mavsum":"Экономия воды / сезон","Elektr tejash":"Экономия электроэнергии","kVt·s / mavsum":"кВт·ч / сезон","Pul tejash":"Экономия денег","so'm / mavsum":"сум / сезон",
+"O'zini oqlash":"Окупаемость","kVt·s":"кВт·ч","Telegram bot":"Telegram-бот","mavsumda":"сезонов","Xulosa":"Итог",
+/* report */
+"Haftalik suv sarfi (m³)":"Недельный расход воды (м³)","An'anaviy (ariq) sug'orish":"Традиционный (арычный) полив","Haftalik tejash":"Недельная экономия","suv":"воды","nasos kamroq ishladi":"насос работал меньше","Pul tejash (taxminiy)":"Экономия денег (примерно)",
+"so'm / hafta":"сум / неделя","Aniqlangan kasalliklar":"Выявлено болезней","erta aniqlash":"раннее выявление","Ogohlantirishlar":"Оповещения",
+/* settings */
+"Fermer profili":"Профиль фермера","Ismingiz":"Ваше имя","Masalan: Akmal aka":"Например: Акмал ака","Viloyat":"Область","Til va yozuv":"Язык и письмо","Butun ilova matni, AI javoblari ham":"Весь текст приложения, включая ответы ИИ",
+"Katta shrift":"Крупный шрифт","Ko'rish qiyin bo'lsa yoqing":"Включите, если плохо видно","Ogohlantirish kanallari":"Каналы оповещений","Ilova ichida":"В приложении","Hozir ishlaydi":"Работает сейчас","Yoqilgan":"Включено",
+"ESP32 qurilmasi orqali: holat, buyruqlar va ogohlantirishlar":"Через устройство ESP32: состояние, команды и оповещения","Proshivka tayyor →":"Прошивка готова →","Oddiy telefonli fermerlar uchun":"Для фермеров с простым телефоном","Keyingi bosqich":"Следующий этап",
+"Sozlamalar shu brauzerda saqlanadi.":"Настройки сохраняются в этом браузере.","Viloyat saqlandi":"Область сохранена",
+/* device */
+"ESP32 platasi dalada namlikni o'lchaydi, nasoslarni o'zi yoqib-o'chiradi va Telegram orqali xabar yuboradi. Wi-Fi uzilsa ham avto sug'orish ishlashda davom etadi.":"Плата ESP32 измеряет влажность в поле, сама включает и выключает насосы и присылает сообщения в Telegram. Даже без Wi-Fi автополив продолжает работать.",
+"Kerakli qismlar":"Необходимые детали","Sig'imli tuproq namligi sensori":"Ёмкостный датчик влажности почвы","4 kanalli 5V rele moduli":"4-канальный модуль реле 5V","DHT22 havo sensori":"Датчик воздуха DHT22","Suv idishi uchun suzgich datchik":"Поплавковый датчик для резервуара","ta":"шт.",
+"Ulanish sxemasi":"Схема подключения","1–4-zona sensorlari":"Датчики зон 1–4","Rele IN1–IN4":"Реле IN1–IN4","Suzgich datchik":"Поплавковый датчик","Sensorlar quvvati":"Питание датчиков","O'rnatish":"Установка",
+"Arduino IDE ga \"esp32 by Espressif Systems\" platasini qo'shing.":"Добавьте в Arduino IDE плату «esp32 by Espressif Systems».","Kutubxonalarni o'rnating:":"Установите библиотеки:",
+"Telegramda @BotFather ga /newbot yozib, bot tokenini oling. @userinfobot dan chat ID raqamingizni oling.":"Напишите /newbot боту @BotFather в Telegram и получите токен. Узнайте свой chat ID у @userinfobot.",
+"Pastdagi kodni nusxalang, boshidagi Wi-Fi nomi, paroli, token va chat ID ni almashtiring.":"Скопируйте код ниже и замените в начале имя Wi-Fi, пароль, токен и chat ID.",
+"\"ESP32 Dev Module\" platasini tanlab yuklang. Telegramga \"Qurilma ishga tushdi\" xabari keladi.":"Выберите плату «ESP32 Dev Module» и загрузите. В Telegram придёт сообщение о запуске устройства.","Telegram buyruqlari":"Команды Telegram",
+"Xavfsizlik: faqat sizning chat ID buyruq bera oladi. Nasos 20 daqiqadan ortiq ishlamaydi, suv idishi bo'shasa hammasi to'xtaydi.":"Безопасность: команды принимаются только с вашего chat ID. Насос не работает дольше 20 минут, а при пустом резервуаре всё останавливается.",
+"Proshivka kodi":"Код прошивки","Nusxalash":"Копировать","Nusxalandi":"Скопировано","Nusxalab bo'lmadi: kodni belgilab, qo'lda nusxalang":"Не удалось скопировать: выделите код и скопируйте вручную"
+};
+const RU_RE=new RegExp("(?<![A-Za-z'])(?:"+Object.keys(RU).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-z'])","g");
+const RU_MON={yanvar:"января",fevral:"февраля",mart:"марта",aprel:"апреля",may:"мая",iyun:"июня",iyul:"июля",avgust:"августа",sentabr:"сентября",oktabr:"октября",noyabr:"ноября",dekabr:"декабря"};
+function toRu(s){
+  s=s.replace(/[’ʻʼ‘`]/g,"'");
+  return s.replace(RU_RE,m=>RU[m])
+    .replace(/(\d+)-(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)/g,(m,d,mo)=>d+" "+RU_MON[mo])
+    .replace(/(\d)\s+ga(?![A-Za-z'])/g,"$1 га").replace(/(\d)\s+t(?![A-Za-z'\/])/g,"$1 т").replace(/(\d)\s+L(?![A-Za-z])/g,"$1 л").replace(/(\d)\s+m³/g,"$1 м³");
+}
+const ORIG=new WeakMap();
+function skip(n){const p=n.parentElement;return !p||p.closest(".nt,script,style")}
+function convertTree(root){
+  if(root.nodeType===3){conv(root);return}
+  if(root.nodeType!==1||root.closest?.(".nt,script,style")) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))conv(n);
+  root.querySelectorAll?.("[placeholder]").forEach(el=>{if(!el.dataset.ph)el.dataset.ph=el.placeholder;el.placeholder=xlate(el.dataset.ph)});
+}
+function xlate(s){return profile.lang==="cyr"?toCyr(s):profile.lang==="ru"?toRu(s):s}
+function conv(n){
+  if(skip(n)||!/[A-Za-z]/.test(n.data)&&!ORIG.has(n)) return;
+  if(profile.lang!=="lat"){if(!ORIG.has(n))ORIG.set(n,n.data);n.data=xlate(ORIG.get(n))}
+  else if(ORIG.has(n)){n.data=ORIG.get(n)}
+}
+new MutationObserver(ms=>{if(profile.lang==="lat")return;for(const m of ms)m.addedNodes.forEach(convertTree)}).observe(document.body,{childList:true,subtree:true});
+const L=(uz,ru)=>profile.lang==="ru"?ru:uz;
+const NEXT_LANG={lat:["cyr","Кирилл"],cyr:["ru","Русский"],ru:["lat","Lotin"]};
+function setLang(l){
+  if(!NEXT_LANG[l]) l="lat";
+  profile.lang=l;saveProfile();
+  document.documentElement.lang=l==="ru"?"ru":"uz";
+  if(typeof renderAll==="function") renderAll();
+  convertTree(document.body);
+  $("#langbtn").textContent=NEXT_LANG[l][1];
+  $$(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+}
+$("#langbtn").onclick=()=>setLang(NEXT_LANG[profile.lang]?.[0]||"lat");
+$$(".seg button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+function saveProfile(){store.set("profile",profile)}
+
+/* ================= NAV ================= */
+const VIEWS=["bosh","doktor","agronom","xarita","yana","kalendar","hosil","kalkulyator","hisobot","sozlamalar","qurilma"];
+const PARENT={kalendar:"yana",hosil:"yana",kalkulyator:"yana",hisobot:"yana",sozlamalar:"yana",qurilma:"yana"};
+$$("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+function go(v){
+  if(!VIEWS.includes(v)) v="bosh";
+  $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  const tab=PARENT[v]||v;
+  $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===tab));
+  try{if(location.hash!=="#"+v) window.history.replaceState(null,"","#"+v)}catch{}
+  window.scrollTo(0,0);
+  VIEW_RENDER[v]?.();
+}
+const VIEW_RENDER={xarita:()=>renderMap(),hisobot:()=>renderReport(),kalendar:()=>renderCal(),hosil:()=>renderYield(),kalkulyator:()=>renderCalc(),yana:()=>renderRoad(),sozlamalar:()=>renderSettings(),qurilma:()=>renderDevice()};
+function currentView(){return VIEWS.find(v=>$("#v-"+v)?.classList.contains("on"))||"bosh"}
+window.go=go;
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))go(h)});
+
+/* ================= HOME ================= */
+function status(z){
+  if(z.ill) return ["b-ill","⚠️ Kasallik"];
+  if(z.moist<z.min) return ["b-dry","Quruq"];
+  if(z.moist>z.max) return ["b-wet","Juda nam"];
+  return ["b-ok","Me'yorda"];
+}
+function renderHello(){
+  const h=new Date().getHours();const g=h<11?"Xayrli tong":h<18?"Xayrli kun":"Xayrli kech";
+  $("#hello").innerHTML=`<b>${g}${profile.name?", "+esc(profile.name):""}! 👋</b><span class="muted">${new Date().getDate()}-${MONTHS[CUR_M-1].toLowerCase()} · ${esc(RN(profile.reg))}</span>`;
+  $("#s-place").textContent="Havo · "+RN(profile.reg);
+}
+function renderWeather(){
+  $("#weather").innerHTML=days.map((d,i)=>`<div class="day ${i?"":"today"}"><small>${d.d}</small><div class="ic">${d.ic}</div><b>${d.t}°</b><small>💧 ${d.rain}%</small></div>`).join("");
+}
+function ring(p){
+  const r=30,c=2*Math.PI*r,off=c*(1-p/100);
+  return `<svg class="ring" viewBox="0 0 74 74"><circle class="bg" cx="37" cy="37" r="${r}"/><circle class="fg" cx="37" cy="37" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle">${Math.round(p)}%</text></svg>`;
+}
+function renderZones(){
+  $("#zones").innerHTML=zones.map(z=>{
+    const [cls,lbl]=status(z);
+    return `<div class="card zone ${z.pump?"pumping":""}">
+      <span class="flow">💧 sug'orilmoqda</span>
+      <div class="hd"><span class="em">${z.em}</span><div><h3>${z.name}</h3><span class="muted">${z.area} ga</span></div><span class="badge ${cls}">${lbl}</span></div>
+      <div class="meter">${ring(z.moist)}
+        <div class="zinfo">Tuproq namligi<br>Me'yor: <b>${z.min}–${z.max}%</b><br>${z.ill?`<span style="color:var(--red);font-weight:700">${esc(z.ill)}</span>`:`Holat: <b>${z.pump?"Nasos yoniq":"Nasos o'chiq"}</b>`}</div>
+      </div>
+      <div class="zctl">
+        <button class="btn ${z.pump?"btn-r":"btn-b"}" onclick="togglePump(${z.id})">${z.pump?"⏹ To'xtatish":"💧 Sug'orish"}</button>
+        <button class="toggle" onclick="toggleAuto(${z.id})"><span class="sw ${z.auto?"on":""}"></span>Avto</button>
+      </div>
+    </div>`}).join("");
+}
+function renderHomeTasks(){
+  const own=[...new Set(zones.map(z=>z.crop))];
+  const rows=own.map(c=>{const t=tasksFor(c,CUR_M);return t.length?`<div class="task">${CAL[c].em} <b>${CAL[c].n}:</b> ${t.map(x=>x[3]).join("; ")}</div>`:""}).join("");
+  $("#home-tasks").innerHTML=rows||'<span class="muted">Bu oy maxsus ish yo\'q</span>';
+}
+function addAlert(ic,t){alerts.unshift({ic,t,time:now()});renderAlerts()}
+function setPump(id,on,why){
+  const z=zones.find(z=>z.id===id);if(!z) return null;
+  if(z.pump!==on){z.pump=on;if(why)addAlert(on?"💧":"⏹",`${z.name}: nasos ${on?"yoqildi":"o'chirildi"} (${why})`)}
+  renderZones();return z;
+}
+window.togglePump=id=>{const z=zones.find(z=>z.id===id);setPump(id,!z.pump,"qo'lda");toast(`${z.name}: nasos ${z.pump?"yoqildi":"o'chirildi"}`)};
+window.toggleAuto=id=>{const z=zones.find(z=>z.id===id);z.auto=!z.auto;renderZones();toast(`${z.name}: avto rejim ${z.auto?"yoqildi":"o'chirildi"}`)};
+
+function outbreaks(reg){
+  const c={};allReports().filter(r=>r.v===reg&&r.d<14).forEach(r=>{const k=r.e+"|"+r.k;c[k]=(c[k]||0)+1});
+  return Object.entries(c).filter(([,n])=>n>=5).map(([k,n])=>{const [e,d]=k.split("|");return {e,k:d,n}});
+}
+function renderWarn(){
+  const ob=outbreaks(profile.reg);
+  const html=ob.length?`<div class="card warn" onclick="go('xarita')"><div class="ic">🚨</div><div><b>Tarqalish xavfi: ${esc(RN(profile.reg))}</b><span class="muted">${ob.map(o=>`${CAL[o.e]?.em||""} ${o.k} (${CAL[o.e]?.n||o.e}): 14 kunda ${o.n} ta holat`).join(" · ")}. Profilaktik ishlov bering. Xarita →</span></div></div>`:"";
+  $("#home-warn").innerHTML=html;$("#map-warn").innerHTML=html.replace("onclick=\"go('xarita')\"","").replace(" Xarita →","");
+}
+function advice(){
+  const dry=zones.filter(z=>z.moist<z.min&&!z.ill),ill=zones.filter(z=>z.ill);
+  let t,d;
+  if(ill.length){t=`Kasallik aniqlandi: ${ill[0].name}`;d=" Zamburug' tarqalmasligi uchun sug'orish kamaytirildi, barglarga suv tegmasligi kerak. Davolash rejasi Doktor bo'limida.";}
+  else if(days[1].rain>=60){t="Ertaga yomg'ir kutilmoqda 🌧️";d=` Ochiq dalalarni bugun sug'ormang, taxminan ${fmt(zones.filter(z=>z.crop!=="pomidor").reduce((a,z)=>a+z.area,0)*180)} litr suv tejaladi.${dry.length?` Faqat shu zonalar sug'orilmoqda: ${dry.map(z=>z.name).join(", ")}.`:""}`;}
+  else if(dry.length){t=`${dry.length} ta zona suvga muhtoj`;d=" Avto rejim yoqilgan zonalar o'zi sug'oriladi.";}
+  else{t="Hamma zona me'yorda ✅";d=" Eng yaxshi sug'orish vaqti: ertalab 5:00–8:00, bug'lanish kam."}
+  $("#adv-t").textContent=t;$("#adv-d").textContent=d;
+}
+function renderStats(){
+  $("#s-water").textContent=fmt(waterToday)+" L";
+  $("#s-saved").textContent=`−${fmt(waterToday*0.62)} L tejaldi`;
+  $("#s-month").textContent=fmt(monthSaved)+" m³";
+  $("#s-tank").textContent=Math.round(tank)+"%";$("#tank-bar").style.width=tank+"%";
+  $("#s-temp").textContent=W.temp.toFixed(0)+"°C";$("#s-hum").textContent="Havo namligi "+W.hum.toFixed(0)+"%";
+  $("#clock").textContent="Jonli · "+now();
+}
+
+/* simulation */
+setInterval(()=>{
+  W.temp+=(Math.random()-.5)*.3;W.hum+=(Math.random()-.5)*.6;
+  zones.forEach(z=>{
+    if(z.auto&&!z.ill){
+      if(z.moist<z.min&&!z.pump) setPump(z.id,true,"avto: namlik past");
+      if(z.moist>=(z.min+z.max)/2+6&&z.pump) setPump(z.id,false,"avto: me'yorga yetdi");
+    }
+    if(z.auto&&z.ill&&z.moist>z.min+3&&z.pump) setPump(z.id,false,"kasallik: ortiqcha namlik zararli");
+    if(z.pump){z.moist+=1.6;const l=z.area*14;waterToday+=l;tank=Math.max(8,tank-l/900)}
+    else z.moist-=z.rate*(0.5+W.temp/40)*(0.6+Math.random()*.8);
+    z.moist=Math.max(5,Math.min(98,z.moist));
+    z.tot++;if(z.moist>=z.min-3&&z.moist<=z.max+3)z.ok++;
+  });
+  if(!zones.some(z=>z.pump)) tank=Math.min(100,tank+0.15);
+  monthSaved+=0.02;
+  renderZones();renderStats();advice();
+  if($("#v-hosil").classList.contains("on")) renderYield();
+},3000);
+
+/* ================= AI ================= */
+let AI=null,AIimg=false,TTS=null;
+(async()=>{
+  try{AI=await claude.use("sample");if(AI){try{AIimg=!!(await AI.limits?.())?.images}catch{AIimg=false}}}catch{AI=null}
+  setTimeout(initChat,0);
+})();
+(async()=>{try{TTS=await claude.use("tts")}catch{TTS=null}})();
+function speakBtn(text){
+  if(!TTS) return "";
+  const id="sp"+Math.random().toString(36).slice(2,8);
+  setTimeout(()=>{const b=document.getElementById(id);if(b)b.onclick=()=>TTS.speak(text.slice(0,1900)).catch(()=>toast("Ovozni ijro etib bo'lmadi"))});
+  return `<button class="btn btn-o" id="${id}">🔊 Ovozli eshitish</button>`;
+}
+
+/* ================= DOCTOR ================= */
+let imgBlob=null,imgURL=null,lastDiag=null;
+const drop=$("#drop"),file=$("#file");
+file.onchange=()=>file.files[0]&&loadImg(file.files[0]);
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");e.dataTransfer.files[0]&&loadImg(e.dataTransfer.files[0])});
+$("#reset").onclick=()=>{imgBlob=null;$("#pv").style.display="none";drop.style.display="";$("#result").style.display="none";file.value=""};
+async function loadImg(f){
+  const bmp=await createImageBitmap(f).catch(()=>null);
+  if(!bmp){toast("Rasmni o'qib bo'lmadi");return}
+  const s=Math.min(1,1024/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=bmp.width*s;c.height=bmp.height*s;
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  imgBlob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  imgURL=c.toDataURL("image/jpeg",.6);
+  $("#pv-img").src=imgURL;$("#pv").style.display="";drop.style.display="none";$("#result").style.display="none";
+}
+const DEMO={
+  pomidor:{osimlik:"Pomidor",kasallik:"Fitoftoroz",sog:false,ishonch:86,xavf:"yuqori",belgilar:["Barg chetlarida qo'ng'ir-qora dog'lar","Dog' atrofida och yashil halqa","Nam havoda barg orqasida oq g'ubor"],davolash:["Zararlangan barglarni olib tashlab, daladan uzoqda yo'q qiling","Mis saqlovchi preparat (masalan, Bordo suyuqligi) bilan yorliqdagi me'yorda purkang","7–10 kundan keyin takrorlang"],oldini_olish:["Barglarga suv tegizmang, tomchilatib sug'oring","Issiqxonani muntazam shamollating","Ko'chatlar orasini siyrak qiling"],sugorish:{namlik_ozgarishi:-10,izoh:"Zamburug' namlikda tez tarqaladi, shuning uchun namlik me'yori kamaytirildi."},mutaxassis:"3 kunda tarqalish to'xtamasa, tuman agronomiga murojaat qiling."},
+  paxta:{osimlik:"G'o'za",kasallik:"Vilt (so'lish)",sog:false,ishonch:78,xavf:"o'rta",belgilar:["Barglarda sarg'ish-qo'ng'ir dog'lar","Barglar so'lib, osilib qoladi","Poya kesimida qo'ng'ir tomirlar"],davolash:["Kuchli zararlangan o'simliklarni ildizi bilan sug'urib oling","Ortiqcha sug'orishni to'xtating","Kaliyli o'g'it bilan oziqlantiring"],oldini_olish:["Almashlab ekishni qo'llang","Vilt'ga chidamli navlarni tanlang"],sugorish:{namlik_ozgarishi:-5,izoh:"Ortiqcha namlik ildizni zaiflashtiradi."},mutaxassis:"Dalaning katta qismi zararlansa, agronom bilan maslahatlashing."},
+  uzum:{osimlik:"Uzum",kasallik:"Oidium (un-shudring)",sog:false,ishonch:82,xavf:"o'rta",belgilar:["Barg va g'ujumlarda oq-kulrang un kabi g'ubor","Barglar buralib qoladi"],davolash:["Oltingugurt saqlovchi preparat bilan yorliqdagi me'yorda ishlov bering","10–14 kunda takrorlang"],oldini_olish:["Tokni siyraklashtirib, shamollatishni yaxshilang","Bahorda profilaktik ishlov bering"],sugorish:{namlik_ozgarishi:-5,izoh:"Havo namligini kamaytirish uchun sug'orish biroz qisqartirildi."},mutaxassis:"G'ujumlar yorila boshlasa, mutaxassisga murojaat qiling."},
+  bodring:{osimlik:"Bodring",kasallik:"Peronosporoz (soxta un-shudring)",sog:false,ishonch:80,xavf:"yuqori",belgilar:["Barg ustida sarg'ish burchakli dog'lar","Barg orqasida binafsharang g'ubor"],davolash:["Zararlangan barglarni olib tashlang","Mis saqlovchi preparat bilan yorliqdagi me'yorda purkang"],oldini_olish:["Kechqurun sug'ormang","Issiqxonada namlikni 85% dan oshirmang"],sugorish:{namlik_ozgarishi:-8,izoh:"Kasallik nam muhitda tez rivojlanadi."},mutaxassis:"Issiqxonaning yarmidan ko'pi zararlansa, agronomga murojaat qiling."}};
+
+$("#analyze").onclick=async()=>{
+  if(!imgBlob) return;
+  const z=zones.find(z=>z.id==$("#pv-zone").value);
+  const R=$("#result");R.style.display="";
+  R.innerHTML=`<div style="display:flex;gap:12px;align-items:center"><span class="spinner"></span><div><b>AI bargni tahlil qilmoqda…</b><div class="muted">Odatda 5–15 soniya</div></div></div>`;
+  $("#analyze").disabled=true;
+  let d=null,demo=false;
+  if(AI&&AIimg){
+    const prompt=`Sen tajribali o'zbek agronomi va o'simlik patologisan. Rasmdagi o'simlik bargini tahlil qil. Fermer buni "${z.crop}" ekinidan olganini aytdi (rasmga qarab tekshir). Hudud: ${RN(profile.reg)}, oy: ${MONTHS[CUR_M-1]}.
+Faqat JSON qaytar, boshqa matn yozma. ${L("Barcha matnlar oddiy, fermer tushunadigan o'zbek tilida (lotin yozuvida) bo'lsin.","Barcha matnlar oddiy, fermer tushunadigan RUS tilida bo'lsin (kalit nomlari o'zgarmaydi). \"xavf\" maydoni aynan past, o'rta yoki yuqori so'zlaridan biri bo'lsin.")} Preparatlarni umumiy ta'sir moddasi nomi bilan yoz va "yorliqdagi me'yorda" deb qo'sh.
+Agar rasmda o'simlik bo'lmasa: kasallik "Rasmda o'simlik topilmadi", sog true, ishonch 0.
+Format:
+{"osimlik":"...","kasallik":"... yoki Sog'lom","sog":true/false,"ishonch":0-100,"xavf":"past|o'rta|yuqori",
+"belgilar":["..."],"davolash":["qadam 1","..."],"oldini_olish":["..."],
+"sugorish":{"namlik_ozgarishi":-15..+10 butun son,"izoh":"nega"},
+"mutaxassis":"qachon agronomga murojaat qilish kerak"}`;
+    try{const res=await AI(prompt,{images:[imgBlob],modelTier:"default"});d=JSON.parse(res.text.match(/\{[\s\S]*\}/)[0])}
+    catch(e){if(e?.code==="not_granted")AI=null;d=null}
+  }
+  if(!d){d=DEMO[z.crop]||DEMO.pomidor;demo=true}
+  $("#analyze").disabled=false;
+  showResult(d,z,demo?"demo":"ai",$("#share").checked,imgURL);
+};
+function showResult(d,z,mode,wantShare,img){
+  const xc=d.xavf==="yuqori"?"b-ill":d.xavf==="o'rta"?"b-dry":"b-ok";
+  const ch=Number(d.sugorish?.namlik_ozgarishi)||0;
+  const share=wantShare&&!d.sog&&!d.unknown;
+  const note=mode==="demo"?"Namuna natija: AI bu oynada yoqilmagan. Aniqroq natija uchun pastdagi «AI'siz tashxis» bo'limida belgilarni belgilang.":mode==="offline"?"Bu natija siz belgilagan belgilar asosida, AI'siz chiqarildi. Rasm bilan AI tahlili aniqroq bo'ladi.":"";
+  const R=$("#result");R.style.display="";
+  R.innerHTML=`
+    ${note?`<div class="box amber" style="margin:0 0 12px">ℹ️ ${note}</div>`:""}
+    <div class="diag-hd"><span style="font-size:38px">${d.unknown?"❓":d.sog?"✅":"🦠"}</span>
+      <div><div class="muted">${esc(d.osimlik)} · ${z.em} ${esc(z.name)}</div><h3>${esc(d.kasallik)}</h3>
+      ${d.unknown?"":`<div class="conf"><i style="width:${+d.ishonch||0}%"></i></div><span class="muted">${mode==="offline"?"Moslik":"AI ishonchi"}: ${+d.ishonch||0}%</span>`}</div>
+      ${d.sog||d.unknown?"":`<span class="badge ${xc}" style="margin-left:auto">Xavf: ${esc(d.xavf)}</span>`}
+    </div>
+    ${d.belgilar?.length?`<h2 style="margin-top:16px">🔎 Belgilar</h2><ul class="list">${d.belgilar.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${d.davolash?.length&&!d.sog?`<h2>💊 Davolash</h2><ol class="list">${d.davolash.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}
+    ${d.oldini_olish?.length?`<h2>🛡️ Oldini olish</h2><ul class="list">${d.oldini_olish.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${!d.sog&&ch?`<div class="box blue"><b>💧 AquaSmart sug'orishni moslashtirdi</b><br>${esc(z.name)}: namlik me'yori ${z.min}–${z.max}% → <b>${z.min+ch}–${z.max+ch}%</b>. ${esc(d.sugorish.izoh)}</div>`:""}
+    ${share?`<div class="box green">🗺️ Xaritaga anonim qo'shildi. Viloyatingizdagi fermerlar ogohlantiriladi.</div>`:""}
+    ${d.mutaxassis?`<div class="box amber">👨‍🔬 ${esc(d.mutaxassis)}</div>`:""}
+    <div class="box" style="background:var(--bg);font-size:13px">⚠️ Kimyoviy preparat bilan ishlaganda qo'lqop va niqob taqing, yorliqdagi me'yor va hosil yig'ishgacha kutish muddatiga rioya qiling.</div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      ${speakBtn(`${d.osimlik}. ${d.kasallik}. ${d.sog?"":"Davolash: "+(d.davolash||[]).join(". ")}`)}
+      <button class="btn btn-p" onclick="askAbout()">👨‍🌾 Agronomdan so'rash</button>
+    </div>`;
+  if(!d.sog&&!d.unknown&&ch){z.min+=ch;z.max+=ch;z.ill=d.kasallik;addAlert("🦠",`${z.name}: ${d.kasallik} aniqlandi. Namlik me'yori ${ch>0?"+":""}${ch}% o'zgartirildi.`)}
+  else if(!d.sog&&!d.unknown) z.ill=d.kasallik;
+  else if(d.sog) z.ill=null;
+  if(share) addReport(z.crop,d.kasallik);
+  lastDiag={d,z};
+  renderZones();advice();renderWarn();
+  checks.unshift({img:img||null,name:d.kasallik,z:z.name,time:now(),sog:d.sog,unknown:!!d.unknown});renderHist();
+  R.scrollIntoView({behavior:"smooth",block:"start"});
+}
+window.askAbout=()=>{go("agronom");if(lastDiag){const z=lastDiag.z,k=lastDiag.d.kasallik;$("#q").value=L(`${z.name}: "${k}" aniqlandi. Batafsil nima qilishim kerak?`,`${toRu(z.name)}: выявлено «${k}». Что мне делать подробно?`);$("#q").focus()}};
+function renderHist(){
+  $("#hist").innerHTML=checks.length?checks.map(h=>`<div class="card it">${h.img?`<img src="${h.img}" alt="">`:'<div class="noimg">🧩</div>'}<b>${h.unknown?"❓":h.sog?"✅":"🦠"} ${esc(h.name)}</b><div class="muted">${esc(h.z)} · ${h.time}</div></div>`).join(""):'<span class="muted">Hali tekshiruv yo\'q</span>';
+}
+
+/* ================= OFFLINE DOCTOR ================= */
+const SYMPTOMS={spot:"Barglarda qo'ng'ir yoki qora dog'lar",rings:"Dog'larda nishonga o'xshash halqalar bor",yellowup:"Barglar sarg'ayib, pastdan yuqoriga qurimoqda",whitedown:"Barg orqasida oq, kulrang yoki binafsharang g'ubor",
+  powder:"Barg ustida oq un sepilgandek qatlam",angular:"Barg ustida burchakli sariq dog'lar",oily:"Barg ustida moysimon sariq dog'lar",wilt:"O'simlik sug'organdan keyin ham so'lib turadi",
+  vessels:"Poya kesilganda ichida qo'ng'ir tomirlar",collar:"Ildiz bo'g'zi qorayib chirigan",fruitrot:"Meva yoki g'ujumda dog', chirish",wetfast:"Nam havoda dog'lar tez kattalashadi"};
+const PLANT={pomidor:"Pomidor",paxta:"G'o'za",uzum:"Uzum",bodring:"Bodring"};
+const KB=[
+  {crop:"pomidor",s:["spot","whitedown","fruitrot","wetfast"],d:DEMO.pomidor},
+  {crop:"pomidor",s:["spot","rings","yellowup"],d:{osimlik:"Pomidor",kasallik:"Alternarioz",sog:false,xavf:"o'rta",belgilar:["Pastki barglarda nishonga o'xshash halqali qo'ng'ir dog'lar","Dog' atrofidagi barg sarg'ayadi","Barglar pastdan yuqoriga qurib boradi"],davolash:["Pastki zararlangan barglarni olib tashlang","Mis yoki mankotseb saqlovchi preparat bilan yorliqdagi me'yorda purkang","10–14 kundan keyin takrorlang"],oldini_olish:["Almashlab ekishni qo'llang","O'simlik qoldiqlarini daladan olib chiqing","Azotli o'g'itni me'yoridan oshirmang"],sugorish:{namlik_ozgarishi:-5,izoh:"Barglar uzoq nam turmasligi uchun sug'orish biroz kamaytirildi."},mutaxassis:"Mevalarda dog' paydo bo'lsa, agronomga murojaat qiling."}},
+  {crop:"paxta",s:["wilt","yellowup","vessels"],d:DEMO.paxta},
+  {crop:"paxta",s:["collar","wilt"],d:{osimlik:"G'o'za",kasallik:"Ildiz chirishi",sog:false,xavf:"yuqori",belgilar:["Ildiz bo'g'zi qorayib, yumshab qolgan","O'simlik sug'organdan keyin ham so'liydi","Yosh o'simliklar yiqilib qoladi"],davolash:["Kasal o'simliklarni ildizi bilan olib tashlang","Sug'orishni kamaytiring, tuproq yuzasini yumshating","Trixodermali biopreparatni yorliqdagi me'yorda qo'llang"],oldini_olish:["Urug'ni ekishdan oldin dorilang","Dalada suv to'planib qolmasin"],sugorish:{namlik_ozgarishi:-10,izoh:"Ortiqcha nam ildiz chirishini kuchaytiradi."},mutaxassis:"Kasallik dalaning ko'p qismiga tarqalsa, agronomga murojaat qiling."}},
+  {crop:"uzum",s:["powder","fruitrot"],d:DEMO.uzum},
+  {crop:"uzum",s:["oily","whitedown","fruitrot"],d:{osimlik:"Uzum",kasallik:"Mildyu",sog:false,xavf:"yuqori",belgilar:["Barg ustida moysimon sariq dog'lar","Barg orqasida oq paxtasimon g'ubor","G'ujumlar qo'ng'ir tusga kirib quriydi"],davolash:["Mis saqlovchi preparat bilan yorliqdagi me'yorda ishlov bering","Yomg'irdan keyin 7–10 kunda takrorlang"],oldini_olish:["Tokni siyraklashtirib, shamollatishni yaxshilang","Barglarga suv tegizmang"],sugorish:{namlik_ozgarishi:-8,izoh:"Mildyu nam muhitda tez rivojlanadi."},mutaxassis:"Hosil xavf ostida bo'lsa, mutaxassisga murojaat qiling."}},
+  {crop:"bodring",s:["angular","whitedown"],d:DEMO.bodring},
+  {crop:"bodring",s:["powder","yellowup"],d:{osimlik:"Bodring",kasallik:"Un-shudring",sog:false,xavf:"o'rta",belgilar:["Barg ustida oq un sepilgandek qatlam","Barglar sarg'ayib quriydi"],davolash:["Kuchli zararlangan barglarni olib tashlang","Oltingugurt saqlovchi preparat bilan yorliqdagi me'yorda ishlov bering"],oldini_olish:["Issiqxonani shamollating","Harorat keskin o'zgarishiga yo'l qo'ymang"],sugorish:{namlik_ozgarishi:-3,izoh:"Havo namligini biroz kamaytirish uchun."},mutaxassis:"Bir haftada tarqalish to'xtamasa, agronomga murojaat qiling."}},
+];
+function diagnoseOffline(crop,sel){
+  const osimlik=PLANT[crop]||crop;
+  if(!sel.length) return {osimlik,kasallik:"Sog'lom",sog:true,ishonch:60,belgilar:["Belgilar belgilanmadi"],oldini_olish:["Namlikni me'yorda ushlang","Haftada bir marta barglarni ko'zdan kechiring"]};
+  let best=null,score=0;
+  KB.filter(k=>k.crop===crop).forEach(k=>{const hit=sel.filter(s=>k.s.includes(s)).length;const sc=2*hit/(k.s.length+sel.length);if(sc>score){score=sc;best=k}});
+  if(!best||score<0.34) return {osimlik,kasallik:"Aniq tashxis qo'yib bo'lmadi",sog:false,unknown:true,belgilar:sel.map(s=>SYMPTOMS[s])
+    ,mutaxassis:"Belgilangan belgilar bu ekinning ma'lum kasalliklariga mos kelmadi. Rasmga olib AI tahlilidan o'tkazing yoki tuman agronomiga ko'rsating."};
+  return {...best.d,ishonch:Math.round(40+55*score)};
+}
+function renderOffline(){
+  $("#of-symp").innerHTML=Object.entries(SYMPTOMS).map(([k,t])=>`<label class="chk"><input type="checkbox" value="${k}"> <span>${t}</span></label>`).join("");
+}
+$("#of-go").onclick=()=>{
+  const z=zones.find(z=>z.id==$("#of-zone").value);
+  const sel=[...$$("#of-symp input:checked")].map(i=>i.value);
+  showResult(diagnoseOffline(z.crop,sel),z,"offline",$("#of-share").checked,null);
+};
+
+/* ================= SHARED DATABASE ================= */
+let DB=null,dbReports=[],dbState="off";
+const MY=new Set(store.get("myrep",[]));
+function allReports(){
+  const t=Date.now();
+  return reports.concat(dbReports.map(r=>({v:r.v,e:r.e,k:r.k,d:Math.floor((t-r.at)/864e5),me:MY.has(r.id),real:true})));
+}
+function renderDbState(){
+  const el=$("#db-state");if(!el) return;
+  const real=dbReports.filter(r=>Date.now()-r.at<14*864e5).length;
+  const map={on:["on",`🌐 Umumiy baza ulangan · ${real} ta haqiqiy hisobot (14 kun)`],loading:["","⏳ Umumiy bazaga ulanmoqda…"],slow:["err","⚠️ Umumiy baza javob bermayapti. Hisobotlar shu qurilmada saqlanadi."],err:["err","⚠️ Umumiy baza javob bermayapti. Hisobotlar shu qurilmada saqlanadi."],off:["","📴 Umumiy baza bu oynada mavjud emas. Hisobotlar faqat shu qurilmada ko'rinadi."]};
+  const [c,t]=map[dbState]||map.off;el.className="dbstate "+c;el.textContent=t;
+}
+function refreshReports(){renderDbState();renderWarn();if(currentView()==="xarita")renderMap()}
+function validReport(id,x){
+  return x&&REGIONS.some(r=>r.k===x.v)&&typeof x.e==="string"&&x.e.length<=20&&typeof x.k==="string"&&x.k.length>0&&x.k.length<=80&&typeof x.at==="number"&&isFinite(x.at)?{id,v:x.v,e:x.e,k:x.k,at:x.at}:null;
+}
+function addReport(crop,k){
+  const rec={v:profile.reg,e:crop,k:String(k).slice(0,80),at:Date.now()};
+  if(DB&&(dbState==="on"||dbState==="loading")){
+    const ref=DB.collection("reports").doc();
+    MY.add(ref.id);store.set("myrep",[...MY].slice(-200));
+    ref.set(rec).then(()=>toast("Umumiy bazaga qo'shildi")).catch(()=>{
+      MY.delete(ref.id);store.set("myrep",[...MY]);
+      reports.push({v:rec.v,e:rec.e,k:rec.k,d:0,me:true});refreshReports();
+      toast("Umumiy bazaga yozib bo'lmadi. Hisobot shu qurilmada saqlandi.");
+    });
+  } else reports.push({v:rec.v,e:rec.e,k:rec.k,d:0,me:true});
+}
+(async()=>{
+  try{DB=await claude.use("db")}catch{DB=null}
+  if(!DB){dbState="off";renderDbState();return}
+  dbState="loading";renderDbState();
+  const timer=setTimeout(()=>{if(dbState==="loading"){dbState="slow";renderDbState()}},10000);
+  DB.collection("reports").orderBy("at","desc").limit(1000).onSnapshot(snap=>{
+    dbReports=snap.docs.map(d=>validReport(d.id,d.data())).filter(Boolean);
+    if(!snap.metadata.fromCache) clearTimeout(timer);
+    dbState="on";refreshReports();
+  },()=>{clearTimeout(timer);dbState="err";refreshReports()});
+})();
+
+/* ================= MAP ================= */
+let mapCrop="all",mapSel=null;
+function renderMap(){
+  const crops=[["all","Hammasi"],...Object.keys(CAL).map(k=>[k,CAL[k].em+" "+CAL[k].n])];
+  $("#map-chips").innerHTML=crops.map(([k,n])=>`<button class="chip ${mapCrop===k?"on":""}" data-c="${k}">${n}</button>`).join("");
+  $$("#map-chips .chip").forEach(c=>c.onclick=()=>{mapCrop=c.dataset.c;renderMap()});
+  renderDbState();
+  const rs=allReports().filter(r=>r.d<14&&(mapCrop==="all"||r.e===mapCrop));
+  const cnt=k=>rs.filter(r=>r.v===k).length;
+  if(!mapSel) mapSel=profile.reg;
+  $("#map").innerHTML=REGIONS.map(R=>{const n=cnt(R.k);const l=n===0?"":n<=2?"l1":n<=5?"l2":"l3";
+    return `<button class="tile ${l} ${R.k===profile.reg?"me":""} ${R.k===mapSel?"sel":""}" style="grid-column:${R.c};grid-row:${R.r}" data-k="${R.k}" title="${R.n}"><b>${n}</b>${R.a}</button>`}).join("");
+  $$("#map .tile").forEach(t=>t.onclick=()=>{mapSel=t.dataset.k;renderMap()});
+  const here=rs.filter(r=>r.v===mapSel);const g={},gr={};here.forEach(r=>{const k=r.e+"|"+r.k;g[k]=(g[k]||0)+1;if(r.real)gr[k]=(gr[k]||0)+1});
+  const rows=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const [e,d]=k.split("|");
+    return `<div class="rrow"><span>${CAL[e]?.em||""} <b>${esc(d)}</b> <span class="muted">· ${esc(CAL[e]?.n||e)}${gr[k]?` · ${gr[k]} haqiqiy`:""}</span></span><span>${n>=5?'<span class="badge b-ill">Tarqalish xavfi</span>':""}<span class="cnt">${n}</span></span></div>`}).join("");
+  const mine=here.filter(r=>r.me).length;
+  $("#map-detail").innerHTML=`<h2>${esc(RN(mapSel))}</h2>${rows||'<span class="muted">Oxirgi 14 kunda kasallik qayd etilmagan ✅</span>'}${mine?`<div class="box green">Sizning hisobotlaringiz: ${mine}</div>`:""}`;
+}
+
+/* ================= CALENDAR ================= */
+let calCrop="pomidor";
+function renderCal(){
+  $("#cal-chips").innerHTML=Object.keys(CAL).map(k=>`<button class="chip ${calCrop===k?"on":""}" data-c="${k}">${CAL[k].em} ${CAL[k].n}</button>`).join("");
+  $$("#cal-chips .chip").forEach(c=>c.onclick=()=>{calCrop=c.dataset.c;renderCal()});
+  $("#cal").innerHTML=MONTHS.map((m,i)=>{const t=tasksFor(calCrop,i+1);
+    return `<div class="mon ${i+1===CUR_M?"now":""}"><div class="mn">${m}${i+1===CUR_M?"<br><small>bu oy</small>":""}</div><div>${t.length?t.map(x=>`<div class="task">${x[2]} ${x[3]}</div>`).join(""):'<span class="empty">—</span>'}</div></div>`}).join("");
+  setTimeout(()=>$(".mon.now")?.scrollIntoView({block:"center",behavior:"smooth"}),50);
+}
+
+/* ================= YIELD ================= */
+function yieldOf(z){
+  const water=z.ok/z.tot;const dis=z.ill?0.82:1;const weather=0.97;
+  const f=Math.min(1.05,0.55+water*0.5)*dis*weather;
+  return {water,dis,weather,f,t:z.base*z.area*f,perHa:z.base*f};
+}
+function renderYield(){
+  $("#yield").innerHTML=zones.map(z=>{const y=yieldOf(z);
+    const bar=(l,v,c)=>`<div class="yrow"><span>${l}</span><b>${Math.round(v*100)}%</b></div><div class="ybar"><i style="width:${Math.min(100,v*100)}%;background:${c}"></i></div>`;
+    const tip=z.ill?"Kasallikni davolash hosilni 10–18% saqlab qoladi.":y.water<0.85?(z.auto?"Namlik tez-tez me'yordan chiqyapti: sug'orishni ertalabga o'tkazing yoki mulchalang.":"Namlikni me'yorda ushlash uchun avto rejimni yoqing."):"Zo'r! Sug'orish me'yorda bormoqda.";
+    return `<div class="card"><div class="zone"><div class="hd"><span class="em">${z.em}</span><div><h3>${z.name}</h3><span class="muted">${z.area} ga</span></div></div></div>
+      <div class="big-n">≈ ${y.t.toFixed(1)} t</div><div class="muted">${y.perHa.toFixed(1)} t/ga · o'rtacha ${z.base} t/ga</div>
+      <div style="margin-top:12px">${bar("Sug'orish sifati",y.water,"var(--blue)")}${bar("O'simlik sog'ligi",y.dis,z.ill?"var(--red)":"var(--green)")}${bar("Ob-havo ta'siri",y.weather,"var(--amber)")}</div>
+      <div class="box ${z.ill?"red":"green"}" style="font-size:13.5px">💡 ${tip}</div></div>`}).join("");
+}
+
+/* ================= CALCULATOR ================= */
+const NORM={paxta:["Paxta",6000],bugdoy:["Bug'doy",4000],pomidor:["Pomidor",5500],uzum:["Uzum",5000],bodring:["Bodring",4500]};
+$("#c-crop").innerHTML=Object.entries(NORM).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join("");
+["#c-crop","#c-area","#c-method","#c-kwh","#c-wprice","#c-cost","#c-drip"].forEach(s=>$(s).addEventListener("input",renderCalc));
+function renderCalc(){
+  const area=Math.max(0,+$("#c-area").value||0),m=+$("#c-method").value,norm=NORM[$("#c-crop").value][1];
+  const kwhP=+$("#c-kwh").value||0,wP=+$("#c-wprice").value||0,cost=+$("#c-cost").value||0;
+  const before=norm*area*m;
+  let after=before*0.7; if($("#c-drip").checked&&m>0.6) after=norm*area*0.6*0.8;
+  const saved=before-after,kwh=saved*0.35,money=kwh*kwhP+saved*wP;
+  const pay=money>0?cost/money:Infinity;
+  $("#calc-out").innerHTML=`
+    <div class="card stat"><div class="k">Suv tejash / mavsum</div><div class="v">${fmt(saved)} m³</div><div class="s">−${before?Math.round(saved/before*100):0}%</div></div>
+    <div class="card stat"><div class="k">Elektr tejash</div><div class="v">${fmt(kwh)}</div><div class="s">kVt·s / mavsum</div></div>
+    <div class="card stat"><div class="k">Pul tejash</div><div class="v">${fmt(money)}</div><div class="s">so'm / mavsum</div></div>
+    <div class="card stat"><div class="k">O'zini oqlash</div><div class="v">${isFinite(pay)?(pay<1?"< 1":pay.toFixed(1)):"—"}</div><div class="s">mavsumda</div></div>`;
+  const cropN=NORM[$("#c-crop").value][0],extra=(saved/(norm*0.7)||0).toFixed(1);
+  $("#calc-sum").innerHTML=L(`<h2>Xulosa</h2><p>${fmt(area)} ga ${cropN.toLowerCase()} dalasida hozir mavsumda taxminan <b>${fmt(before)} m³</b> suv ishlatiladi. AquaSmart bilan bu <b>${fmt(after)} m³</b> gacha kamayadi. Tejalgan suv ${fmt(saved/area||0)} m³/ga, ya'ni qo'shimcha ${extra} ga yerni sug'orishga yetadi.</p>
+  <div class="assume">Taxminlar: mavsumiy suv me'yori ${fmt(norm)} m³/ga (ariq usuli uchun); yomg'irlatish 25%, tomchilatish 40% kam suv ishlatadi; sensorli boshqaruv va ob-havoni hisobga olish qo'shimcha 30% tejaydi (tomchilatish bilan birga 20%); nasos 1 m³ suv uchun taxminan 0,35 kVt·s sarflaydi. Narxlarni o'zingiznikiga almashtiring.</div>`,
+  `<h2>Итог</h2><p>На поле ${fmt(area)} га (${toRu(cropN).toLowerCase()}) сейчас за сезон расходуется примерно <b>${fmt(before)} м³</b> воды. С AquaSmart расход снизится до <b>${fmt(after)} м³</b>. Экономия ${fmt(saved/area||0)} м³/га, этого хватит, чтобы дополнительно полить ${extra} га.</p>
+  <div class="assume">Допущения: сезонная норма воды ${fmt(norm)} м³/га (для арычного полива); дождевание расходует на 25%, капельный полив на 40% меньше воды; управление по датчикам и учёт погоды экономят ещё 30% (вместе с капельным 20%); насос тратит примерно 0,35 кВт·ч на 1 м³ воды. Замените цены на свои.</div>`);
+}
+
+/* ================= REPORT ================= */
+function renderReport(){
+  const dn=L(["Du","Se","Ch","Pa","Ju","Sh","Ya"],["Пн","Вт","Ср","Чт","Пт","Сб","Вс"]);
+  const old=[38,41,40,43,39,42,40],nw=[15,16,13,17,9,14,Math.max(1,Math.round(waterToday/100)/10)];
+  const mx=Math.max(...old);
+  $("#bars").innerHTML=dn.map((d,i)=>`<div class="bar"><div class="pair"><span class="old" style="height:${old[i]/mx*100}%" title="${old[i]} m³"></span><span class="new" style="height:${nw[i]/mx*100}%" title="${nw[i]} m³"></span></div><small>${d}</small></div>`).join("");
+  const so=old.reduce((a,b)=>a+b),sn=nw.reduce((a,b)=>a+b),sv=so-sn;
+  $("#r-save").textContent=Math.round(sv/so*100)+"%";
+  $("#r-kwh").textContent=fmt(sv*0.35)+" kVt·s";
+  $("#r-sum").textContent=fmt(sv*0.35*1000);
+  $("#r-ill").textContent=checks.filter(h=>!h.sog).length;
+  renderAlerts();
+}
+function renderAlerts(){
+  const el=$("#alerts");if(!el) return;
+  el.innerHTML=alerts.slice(0,12).map(a=>`<div class="alert"><span>${a.ic}</span><span>${esc(a.t)}</span><time>${a.time}</time></div>`).join("");
+}
+
+/* ================= ROADMAP ================= */
+function renderRoad(){
+  const done=["Sensor paneli va avto-sug'orish","AI o'simlik doktori","AI agronom (ovoz bilan)","Kasallik tarqalish xaritasi","Ekin kalendari","Hosil prognozi","Tejash kalkulyatori","Kirill / lotin yozuvi, katta shrift","Rus tili","Fermerlar uchun umumiy ma'lumotlar bazasi","Oflayn tashxis (AI'siz, belgilar bo'yicha)"];
+  const code=["ESP32 proshivkasi va Telegram bot"];
+  const next=["Haqiqiy ob-havo ma'lumotlari (server kerak)","SMS ogohlantirish (SMS-shlyuz kerak)","Telegramda rasm orqali tashxis (server kerak)","O'z AI modelini o'qitish (PlantVillage)"];
+  $("#roadmap").innerHTML=done.map(t=>`<div class="road">✅ ${t}<span class="badge b-ok">Tayyor</span></div>`).join("")
+    +code.map(t=>`<div class="road" style="cursor:pointer" onclick="go('qurilma')">📡 ${t}<span class="badge b-wet">Kod tayyor</span></div>`).join("")
+    +next.map(t=>`<div class="road">🔜 ${t}<span class="badge b-gray">Keyingi</span></div>`).join("");
+}
+
+/* ================= SETTINGS ================= */
+$("#p-reg").innerHTML=REGIONS.map(r=>`<option value="${r.k}">${r.n}</option>`).join("");
+function renderSettings(){
+  $("#p-name").value=profile.name;$("#p-reg").value=profile.reg;
+  $("#bigsw").classList.toggle("on",profile.big);
+  $$(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.l===profile.lang));
+}
+$("#p-name").oninput=e=>{profile.name=e.target.value.slice(0,40);saveProfile();renderHello()};
+$("#p-reg").onchange=e=>{profile.reg=e.target.value;mapSel=profile.reg;saveProfile();renderHello();renderWarn();toast("Viloyat saqlandi")};
+$("#bigsw").onclick=()=>{profile.big=!profile.big;document.body.classList.toggle("bigfont",profile.big);saveProfile();renderSettings()};
+
+/* ================= CHAT ================= */
+const msgs=[];
+const chips=["Bugun qaysi zonani sug'oray?","Viloyatimda qanday kasalliklar tarqalgan?","Bu oy qanday ishlar qilish kerak?","Hosilni qanday oshirsam bo'ladi?","Suvni qanday tejash mumkin?"];
+const tools=[
+  {name:"sensorlarni_oqish",description:"Fermerning barcha dala zonalari: tuproq namligi, me'yori, nasos holati, kasallik, hamda ob-havo prognozi va suv idishi.",
+   inputSchema:{type:"object",properties:{}},
+   execute:()=>({zonalar:zones.map(z=>({id:z.id,nomi:z.name,ekin:z.crop,maydon_ga:z.area,namlik_foiz:Math.round(z.moist),meyor:`${z.min}-${z.max}`,nasos:z.pump?"yoniq":"o'chiq",avto:z.auto,kasallik:z.ill})),havo:{harorat:Math.round(W.temp),namlik:Math.round(W.hum)},prognoz:days,suv_idishi_foiz:Math.round(tank)})},
+  {name:"nasosni_boshqarish",description:"Zona nasosini yoqadi yoki o'chiradi. Faqat foydalanuvchi so'rasa yoki aniq rozi bo'lsa ishlat.",
+   inputSchema:{type:"object",properties:{zona_id:{type:"integer"},yoqish:{type:"boolean"}},required:["zona_id","yoqish"]},
+   execute:({zona_id,yoqish})=>{const z=setPump(zona_id,!!yoqish,"AI agronom");if(!z) throw new Error("Bunday zona yo'q");sys(`${z.em} ${z.name}: nasos ${yoqish?"yoqildi":"o'chirildi"}`);return {ok:true,zona:z.name,nasos:yoqish?"yoniq":"o'chiq"}}},
+  {name:"hudud_kasalliklari",description:"Viloyatdagi oxirgi 14 kunda fermerlar qayd etgan kasalliklar soni. viloyat berilmasa, fermerning o'z viloyati.",
+   inputSchema:{type:"object",properties:{viloyat:{type:"string",description:"Viloyat kodi: "+REGIONS.map(r=>r.k+"="+r.n).join(", ")}}},
+   execute:({viloyat})=>{const v=REGIONS.some(r=>r.k===viloyat)?viloyat:profile.reg;const g={};allReports().filter(r=>r.v===v&&r.d<14).forEach(r=>{const k=r.k+" ("+r.e+")";g[k]=(g[k]||0)+1});return {viloyat:RN(v),kasalliklar:g,tarqalish_xavfi:outbreaks(v)}}},
+  {name:"ekin_kalendari",description:"Berilgan oy uchun ekinlar bo'yicha qilinadigan ishlar. oy berilmasa, joriy oy.",
+   inputSchema:{type:"object",properties:{oy:{type:"integer",minimum:1,maximum:12}}},
+   execute:({oy})=>{const m=oy||CUR_M;const o={};Object.keys(CAL).forEach(c=>o[CAL[c].n]=tasksFor(c,m).map(x=>x[3]));return {oy:MONTHS[m-1],ishlar:o}}},
+  {name:"hosil_prognozi",description:"Har bir zona uchun taxminiy hosil va unga ta'sir qilayotgan omillar.",
+   inputSchema:{type:"object",properties:{}},
+   execute:()=>zones.map(z=>{const y=yieldOf(z);return {zona:z.name,taxminiy_tonna:+y.t.toFixed(1),sugorish_sifati:Math.round(y.water*100)+"%",kasallik:z.ill||"yo'q"}})},
+];
+function sysPrompt(){return `Sen "AquaSmart AI" tizimidagi tajribali agronomsan. O'zbekistondagi fermer va dehqonlarga yordam berasan.
+Fermer: ${profile.name||"noma'lum"}, viloyati: ${RN(profile.reg)}. Bugun: ${new Date().getDate()}-${MONTHS[CUR_M-1]}.
+Qoidalar: ${L("faqat o'zbek tilida (lotin yozuvida)","faqat RUS tilida javob ber (fermer ruscha yozadi)")}, oddiy va qisqa gapir, 3-6 jumla yoki qisqa ro'yxat. Murakkab atamalarni tushuntir.
+Dala, hudud, kalendar yoki hosil haqida so'ralsa, avval tegishli asbob bilan haqiqiy ma'lumotni ol. Nasosni faqat foydalanuvchi so'rasa boshqar.
+Kimyoviy preparat tavsiya qilsang, ta'sir moddasini ayt, "yorliqdagi me'yorda" deb qo'sh, qo'lqop va niqob hamda kutish muddatini eslat. Ishonching komil bo'lmasa, tuman agronomiga murojaat qilishni maslahat ber.`}
+function bubble(role,text){const el=document.createElement("div");el.className="m "+role+(role==="u"&&profile.lang==="ru"?" nt":"");el.textContent=text;$("#msgs").appendChild(el);$("#msgs").scrollTop=1e9;return el}
+function sys(t){bubble("sys",t)}
+function initChat(){
+  bubble("a",AI?"Assalomu alaykum! 👋 Men AquaSmart agronomiman. Dalangizdagi sensorlarni, viloyatingizdagi kasalliklarni va ekin kalendarini ko'ra olaman. Yozing yoki 🎤 tugmasini bosib gapiring.":"Assalomu alaykum! AI agronom hozir yoqilmagan. AI yoqilgach, savollaringizga javob beraman va dalangizni boshqarishda yordam beraman.");
+  $("#chips").innerHTML=chips.map(c=>`<button class="chip">${c}</button>`).join("");
+  $$("#chips .chip").forEach(c=>c.onclick=()=>{$("#q").value=profile.lang==="ru"?c.textContent:(ORIG.get(c.firstChild)||c.textContent);ask()});
+}
+let busy=false;
+async function ask(){
+  const q=$("#q").value.trim();if(!q||busy) return;
+  if(!AI){toast("AI hozir yoqilmagan");return}
+  $("#q").value="";bubble("u",q);msgs.push({role:"user",content:q});
+  const el=bubble("a","…");busy=true;$("#send").disabled=true;
+  const conv=[{role:"user",content:sysPrompt()+"\n\n(Ko'rsatma tugadi, suhbat boshlanadi.)"},{role:"assistant",content:"Tushundim."},...msgs.slice(-12)];
+  try{
+    const res=await AI(conv,{tools,cache:false,onText:({text})=>{el.textContent=text;$("#msgs").scrollTop=1e9}});
+    el.textContent=res.text;msgs.push({role:"assistant",content:res.text});
+    if(TTS){const s=document.createElement("button");s.className="say";s.textContent="🔊 Eshitish";s.onclick=()=>TTS.speak(res.text.slice(0,1900)).catch(()=>{});el.appendChild(document.createElement("br"));el.appendChild(s)}
+  }catch(e){
+    el.textContent=e?.code==="rate_limited"?"Biroz kuting, juda ko'p so'rov yuborildi.":e?.code==="not_granted"?"AI'ga ruxsat berilmadi.":"Xatolik yuz berdi, qaytadan urinib ko'ring.";
+    msgs.pop();
+  }
+  busy=false;$("#send").disabled=false;
+}
+$("#send").onclick=ask;$("#q").onkeydown=e=>{if(e.key==="Enter")ask()};
+(async()=>{
+  let D=null;try{D=await claude.use("dictation")}catch{}
+  if(!D) return;
+  const mic=$("#mic");mic.style.display="";let base="";
+  D.onPartial(({text})=>{$("#q").value=(base+" "+text).trim()});
+  D.onFinal(({text})=>{base=(base+" "+text).trim();$("#q").value=base});
+  D.onState(({state})=>{mic.classList.toggle("rec",state==="listening");if(state==="idle"&&base){base="";ask()}});
+  mic.onclick=()=>{
+    if(mic.classList.contains("rec")){D.stop().catch(()=>{});return}
+    base=$("#q").value.trim();
+    D.start().catch(e=>{if(e?.code==="not_granted"){mic.style.display="none";toast("Mikrofonga ruxsat berilmadi")}});
+  };
+})();
+
+/* ================= DEVICE ================= */
+let fwDone=false;
+function renderDevice(){
+  if(fwDone) return;fwDone=true;
+  $("#fw-code").textContent=$("#fw-src").textContent.trim();
+}
+$("#fw-copy").onclick=()=>{
+  const text=$("#fw-src").textContent.trim();
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents($("#fw-code"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Nusxalab bo'lmadi: kodni belgilab, qo'lda nusxalang")};
+  try{navigator.clipboard.writeText(text).then(()=>toast("Nusxalandi"),fallback)}catch{fallback()}
+};
+
+/* ================= INIT ================= */
+const zoneOpts=()=>zones.map(z=>`<option value="${z.id}">${z.em} ${z.name}</option>`).join("");
+$("#pv-zone").innerHTML=zoneOpts();$("#of-zone").innerHTML=zoneOpts();
+document.body.classList.toggle("bigfont",profile.big);
+function renderAll(){
+  renderHello();renderWeather();renderZones();renderStats();advice();renderHist();renderAlerts();renderHomeTasks();renderWarn();renderCalc();renderOffline();renderDbState();
+  if(currentView()!=="bosh") VIEW_RENDER[currentView()]?.();
+}
+renderAll();
+if(profile.lang!=="lat") setLang(profile.lang);
+const h0=location.hash.slice(1);if(VIEWS.includes(h0)&&h0!=="bosh")go(h0);
+</script>
+
