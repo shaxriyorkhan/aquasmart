@@ -1,3 +1,11 @@
+<!doctype html>
+<html lang="uz">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f7a4d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AquaSmart">
 <title>AquaSmart AI</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,7 +133,7 @@ h2{font-size:17px;font-weight:800;margin-bottom:10px}
 .spinner{width:22px;height:22px;border:3px solid var(--green-l);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* chat */
-.chat{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:420px}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-height:420px}
 .msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
 .m{max-width:85%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px}
 .m.u{align-self:flex-end;background:var(--green);color:var(--on-accent);border-bottom-right-radius:5px}
@@ -214,7 +222,7 @@ nav.tabs button.on{color:var(--green)}
 .dbstate.err{background:var(--amber-l);color:var(--amber)}
 .hist .noimg{width:100%;height:90px;border-radius:10px;margin-bottom:6px;background:var(--green-l);display:grid;place-items:center;font-size:34px}
 button.badge{cursor:pointer}
-@media(max-width:520px){.brand p{display:none}.stat .v{font-size:22px}.tile{font-size:9.5px;border-radius:9px}.tile b{font-size:15px}.map{gap:4px}}
+@media(max-width:520px){.brand p{display:none}.brand h1{font-size:18px;white-space:nowrap}.logo{width:38px;height:38px}.g4{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:13px}.stat .v{font-size:22px}.tile{font-size:9.5px;border-radius:9px}.tile b{font-size:15px}.map{gap:4px}}
 </style>
 <div class="wrap">
   <header class="top">
