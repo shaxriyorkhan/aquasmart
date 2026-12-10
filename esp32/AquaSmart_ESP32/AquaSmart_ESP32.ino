@@ -15,6 +15,12 @@
     /toxtat 2     — 2-zonani to'xtatish
     /avto 2       — 2-zonaning avto rejimini yoqish/o'chirish
     /yordam       — buyruqlar ro'yxati
+
+  Mahalliy API (ilova bilan bir Wi-Fi tarmog'ida):
+    GET /api                              — holat (JSON)
+    GET /api/pump?z=2&on=1                — 2-zona nasosini yoqish (on=0 o'chirish)
+    GET /api/set?z=2&min=55&max=75&avto=1 — namlik me'yori va avto rejim (xotirada saqlanadi)
+    API_KEY berilgan bo'lsa, buyruqlarga &k=KALIT qo'shiladi.
 */
 
 #include <WiFi.h>
@@ -23,12 +29,14 @@
 #include <UniversalTelegramBot.h>
 #include <ArduinoJson.h>
 #include <DHT.h>
+#include <Preferences.h>
 
 // ======== SOZLAMALAR (o'zingiznikiga almashtiring) ========
 const char* WIFI_SSID = "WIFI_NOMI";
 const char* WIFI_PASS = "WIFI_PAROLI";
 const char* BOT_TOKEN = "123456:ABC-BOTFATHER-BERGAN-TOKEN";
 const char* CHAT_ID   = "123456789";   // faqat shu chat buyruq bera oladi (@userinfobot dan oling)
+const char* API_KEY   = "";            // bo'sh bo'lmasa, /api/pump va /api/set faqat ?k=KALIT bilan ishlaydi
 
 // Pinlar
 const int SOIL_PINS[4]  = {32, 33, 34, 35};  // ADC1 pinlari (Wi-Fi bilan ishlaydi)
@@ -68,6 +76,7 @@ DHT dht(DHT_PIN, DHT22);
 WiFiClientSecure tls;
 UniversalTelegramBot bot(BOT_TOKEN, tls);
 WebServer server(80);
+Preferences prefs;
 
 float airTemp = NAN, airHum = NAN;
 bool tankEmpty = false;
@@ -209,12 +218,70 @@ void handleApi() {
   server.send(200, "application/json", out);
 }
 
+// Ilovadan kelgan buyruqlar uchun umumiy tekshiruv: kalit va zona raqami
+int apiZone() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  if (strlen(API_KEY) > 0 && server.arg("k") != API_KEY) {
+    server.send(403, "application/json", "{\"xato\":\"kalit noto'g'ri\"}");
+    return -1;
+  }
+  int z = server.arg("z").toInt();
+  if (z < 1 || z > 4) {
+    server.send(400, "application/json", "{\"xato\":\"zona 1-4 bo'lishi kerak\"}");
+    return -1;
+  }
+  return z - 1;
+}
+
+void handlePump() {
+  int i = apiZone();
+  if (i < 0) return;
+  bool on = server.arg("on") == "1";
+  setPump(i, on, "ilova orqali");
+  server.send(200, "application/json", String("{\"ok\":true,\"nasos\":") + (zones[i].pump ? "true" : "false") + "}");
+}
+
+void saveLimits(int i) {
+  char key[8];
+  snprintf(key, sizeof(key), "z%d", i);
+  prefs.putUInt(key, (zones[i].minM << 8) | (zones[i].maxM << 1) | (zones[i].autoMode ? 1 : 0));
+}
+
+void loadLimits() {
+  for (int i = 0; i < 4; i++) {
+    char key[8];
+    snprintf(key, sizeof(key), "z%d", i);
+    uint32_t v = prefs.getUInt(key, 0);
+    if (v == 0) continue;
+    int mn = (v >> 8) & 0xFF, mx = (v >> 1) & 0x7F;
+    if (mn < mx && mx <= 100) { zones[i].minM = mn; zones[i].maxM = mx; zones[i].autoMode = v & 1; }
+  }
+}
+
+void handleSet() {
+  int i = apiZone();
+  if (i < 0) return;
+  int mn = server.hasArg("min") ? server.arg("min").toInt() : zones[i].minM;
+  int mx = server.hasArg("max") ? server.arg("max").toInt() : zones[i].maxM;
+  if (mn < 0 || mx > 100 || mn + 5 > mx) {
+    server.send(400, "application/json", "{\"xato\":\"me'yor noto'g'ri\"}");
+    return;
+  }
+  zones[i].minM = mn;
+  zones[i].maxM = mx;
+  if (server.hasArg("avto")) zones[i].autoMode = server.arg("avto") == "1";
+  saveLimits(i);
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
 void setup() {
   Serial.begin(115200);
   for (int i = 0; i < 4; i++) { pinMode(RELAY_PINS[i], OUTPUT); setRelay(i, false); }
   pinMode(FLOAT_PIN, INPUT_PULLUP);
   analogReadResolution(12);
   dht.begin();
+  prefs.begin("aquasmart", false);
+  loadLimits();
 
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -230,6 +297,8 @@ void setup() {
 
   tls.setCACert(TELEGRAM_CERTIFICATE_ROOT);
   server.on("/api", handleApi);
+  server.on("/api/pump", handlePump);
+  server.on("/api/set", handleSet);
   server.begin();
 
   readSensors();
