@@ -57,7 +57,7 @@ Sensorni quruq havoda ushlab, Serial Monitor da `analogRead` qiymatini yozib oli
 
 ## Mahalliy API
 
-Ilova qurilma bilan bir Wi-Fi tarmog'ida bo'lsa, **Yana → Qurilma va Telegram** bo'limida IP manzilni kiritib ulanadi. Shundan so'ng sensorlar jonli o'qiladi, nasoslar ilovadan boshqariladi, **Dalalarim** bo'limidagi namlik me'yorlari esa qurilmaga yuboriladi.
+Ilova qurilma bilan bir Wi-Fi tarmog'ida bo'lsa, **Profil → Qurilma (ESP32)** bo'limida IP manzilni kiritib ulanadi. So'ng **Dalalar** bo'limida dalani tahrirlang: «Qo'shimcha sozlamalar» ichida «ESP32 sensor» va kanal raqamini tanlang. Shundan so'ng sensorlar jonli o'qiladi, nasos ilovadan boshqariladi, dalaning namlik me'yori esa qurilmaga yuboriladi.
 
 | So'rov | Vazifasi |
 |---|---|
@@ -65,8 +65,8 @@ Ilova qurilma bilan bir Wi-Fi tarmog'ida bo'lsa, **Yana → Qurilma va Telegram*
 | `GET /api/pump?z=2&on=1` | 2-zona nasosini yoqish (`on=0`: o'chirish) |
 | `GET /api/set?z=2&min=55&max=75&avto=1` | Namlik me'yori va avto rejim. Qurilma xotirasida saqlanadi, qayta yoqilganda ham qoladi |
 
-`API_KEY` qiymati berilsa, `/api/pump` va `/api/set` faqat `&k=KALIT` bilan ishlaydi. Kalitni ilovadagi "API kalit" maydoniga yozing.
+`API_KEY` qiymati berilsa, `/api/pump` va `/api/set` faqat `&k=KALIT` bilan ishlaydi. Kalitni ilovadagi «Kalit» maydoniga yozing.
 
-Eslatma: brauzerlar xavfsiz (https) sahifadan mahalliy `http://` qurilmaga ulanishni bloklaydi. Shuning uchun qurilmaga ulanish uchun `aquasmart.html` faylini kompyuter yoki telefonda to'g'ridan-to'g'ri oching.
+Eslatma: brauzerlar xavfsiz (https) sahifadan mahalliy `http://` qurilmaga ulanishni bloklaydi. Shuning uchun qurilmaga ulanish uchun `index.html` faylini kompyuter yoki telefonda to'g'ridan-to'g'ri oching.
 
 DHT22 sensori issiqxonaga o'rnatilsa, ilova uning harorat va namligidan issiqxona iqlimini (VPD) hisoblaydi.
